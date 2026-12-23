@@ -77,8 +77,7 @@ wSize(el){const{v:w,z}=el.dataset;if(sizeOf(w)===z)return;saveSize(w,z);requestA
 wReset(){const{layout,order,sizes,...s}=store.settings();store.act('Обычный порядок и размеры возвращены',[['settings',{...s,k:'settings'}]])},
 wOpen(el){location.hash=el.dataset.v},
 slp(el){const v=Math.max(0,Math.min(14,(+today().sleep||0)+ +el.dataset.v));setDay({sleep:v},`Сон: ${ru(v)} ч`);medalCheck()},
-moodPick(){openSheet(`<h2>Как ты сегодня?</h2><fieldset class="pick"><legend class="soft">Настроение</legend>${MOODS.map((m,i)=>`<label class="row"><input type="radio" name="m" value="${i+1}" ${today().mood===i+1?'checked':''} required>${m}</label>`).join('')}</fieldset>${foot('Сохранить')}`,f=>{const v=+F(f).m;setDay({mood:v},`Настроение: ${MOODS[v-1]}`);medalCheck();return true})},
-diarySheet(){openSheet(`<h2>Дневник</h2><label>Что сегодня было важным?<textarea name="j" rows="8" autofocus>${esc(today().journal)}</textarea></label>${foot('Сохранить')}`,f=>{setDay({journal:F(f).j},'Дневник сохранён');return true})}};
+moodPick(){openSheet(`<h2>Как ты сегодня?</h2><fieldset class="pick"><legend class="soft">Настроение</legend>${MOODS.map((m,i)=>`<label class="row"><input type="radio" name="m" value="${i+1}" ${today().mood===i+1?'checked':''} required>${m}</label>`).join('')}</fieldset>${foot('Сохранить')}`,f=>{const v=+F(f).m;setDay({mood:v},`Настроение: ${MOODS[v-1]}`);medalCheck();return true})}};
 
 // Маленькие виджеты: число, подпись, полоса и одна кнопка
 const MP={plan:['cal','keeper'],ch:['medals','goals'],free:['habits','keeper'],diary:['notes','content']};
@@ -93,7 +92,7 @@ sleep:(d,s)=>[ru(d.sleep)+' ч',`из ${ru(s.sleep)} ч`,pct(d.sleep,s.sleep),bt
 move:(d,s)=>[ru(d.move),`из ${ru(s.move)} мин`,pct(d.move,s.move),btn('inc','+10 мин','data-m="move" data-v="10"')],
 steps:(d,s)=>[ru(d.steps),`из ${ru(s.steps)}`,pct(d.steps,s.steps),btn('inc','+1000','data-m="steps" data-v="1000"')],
 read:(d,s)=>[ru(d.read),`из ${ru(s.read)} мин`,pct(d.read,s.read),btn('inc','+10 мин','data-m="read" data-v="10"')],
-habits:d=>{const l=store.all('habit').filter(h=>habitOn(h,key())),n=l.filter(h=>d.habits?.[h.id]).length;return l.length?[`${n} из ${l.length}`,'на сегодня',pct(n,l.length),btn('wOpen','Отметить','data-v="habits"')]:['0','пока нет',null,btn('newHabit','Добавить')]},
+habits:d=>{const l=store.all('habit').filter(h=>habitOn(h,key())),n=l.filter(h=>d.habits?.[h.id]).length;return l.length?[`${n} из ${l.length}`,`на сегодня${(x=>x>1?', серия '+x:'')(Math.max(...l.map(h=>habitRun(h).run)))}`,pct(n,l.length),btn('wOpen','Отметить','data-v="habits"')]:['0','пока нет',null,btn('newHabit','Добавить')]},
 focus:d=>[`<span id="ft">${ui.focusEnd?'':ui.focusLen+':00'}</span>`,`сегодня ${ru(d.focus)} мин`,null,ui.focusEnd?btn('focusStop','Остановить'):btn('focusGo','Начать','','deep')],
 breath:d=>[d.breath?'Готово':'2 мин','вдох и выдох',null,btn('breathe',d.breath?'Ещё раз':'Подышать','','deep')],
 goals:()=>{const l=store.all('goal'),n=l.filter(g=>g.done).length;return[l.length-n,'в работе',l.length?pct(n,l.length):null,btn('editGoal','Новая цель')]},

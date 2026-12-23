@@ -19,7 +19,7 @@ function context(){const t=key(),s=store.settings(),L=[`Сейчас ${nice(t,{w
   const mm=month(t.slice(0,7));L.push(`Деньги за месяц: доходы ${mm.inc}, расходы ${mm.out}, лимит расходов ${s.budget||'не задан'}. По категориям: ${Object.entries(mm.by).map(([a,b])=>outs()[a]+' '+b).join(', ')}`);
   {const g=goalF();L.push(`Нормы питания в день: ${g.kcal} ккал, белки ${g.p} г, жиры ${g.f} г, углеводы ${g.c} г. План еды (КБЖУ примерное):`);for(let i=-7;i<14;i++){const q=add(t,i),l=mealsOf(q);if(l.length)L.push(`${q}: ${l.map(m=>`${SLOTS[m.s]} ${m.t}${m.kcal?` (${m.kcal} ккал, Б ${m.p}, Ж ${m.f}, У ${m.c})`:''}`).join('; ')}`.slice(0,500))}L.push('Список продуктов: '+(store.get('buy')?.list||[]).filter(x=>!x.d).map(x=>x.t).join(', ').slice(0,600))}
   L.push(`Нормы: вода ${s.water} мл, сон ${s.sleep} ч, движение ${s.move} мин. Последние 7 дней:`);
-  for(let i=6;i>=0;i--){const d=store.day(add(t,-i));L.push(`${d.date}: вода ${d.water||0}, сон ${d.sleep||'?'}, движение ${d.move||0}, шаги ${d.steps||0}, настроение ${d.mood?MOODS[d.mood-1]:'?'}`)}
+  for(let i=6;i>=0;i--){const d=store.day(add(t,-i));L.push(`${d.date}: вода ${d.water||0}, сон ${d.sleep||'?'}, движение ${d.move||0}, шаги ${d.steps||0}, настроение ${d.mood?MOODS[d.mood-1]:'?'}${d.tags?.length?', метки '+d.tags.join(', '):''}`)}
   return L.join('\n')}
 const num=(v,max=1e6)=>{const n=Number(String(v).replace(',','.'));return isFinite(n)&&n>=0?Math.min(n,max):0};
 const txt=(v,n=300)=>typeof v==='string'||typeof v==='number'?String(v).trim().slice(0,n):'';
