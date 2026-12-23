@@ -15,7 +15,8 @@ const when=k=>{const t=key();return k===t?'сегодня':k===add(t,1)?'зав�
 const newId=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const LS='mayak-local-v1';
 
-const store={m:new Map(),ready:false,mode:'load',cols:null,dirty:new Set(),busy:new Set(),undo:null,
+// own это записи владельца, m то, что показано сейчас: свои или общая категория (sc)
+const store={m:new Map(),own:null,sc:null,ready:false,mode:'load',cols:null,dirty:new Set(),busy:new Set(),undo:null,
   get(id){return this.m.get(id)},
   all(k){const r=[];for(const[id,d]of this.m)if(d.k===k)r.push({id,...d});return r},
   day(k){return{k:'day',date:k,...this.m.get('d-'+k)}},
@@ -28,21 +29,21 @@ const store={m:new Map(),ready:false,mode:'load',cols:null,dirty:new Set(),busy:
     if(!this.ready){toast('Подожди секунду, данные ещё загружаются');return false}
     const before=changes.map(([id])=>[id,this.m.has(id)?clone(this.m.get(id)):null]);
     if(!quiet)fxOn(before,changes);this.write(changes);
-    if(!quiet){this.undo=before;toast(label,true)}
+    if(!quiet){this.undo={ch:before,sc:this.sc};toast(label,true)}
     return true},
-  write(ch){for(const[id,d]of ch){d?this.m.set(id,clone(d)):this.m.delete(id);this.dirty.add(id);this.push(id)}changed()},
-  back(){const u=this.undo;this.undo=null;if(u){this.write(u);toast('Вернул как было')}},
+  write(ch,sc=this.sc){if(sc){sc.put(ch);this.m=this.sc?this.sc.view():this.own}else{for(const[id,d]of ch){d?this.own.set(id,clone(d)):this.own.delete(id);this.push(id)}if(typeof cloud!=='undefined')cloud.touch(ch)}changed()},
+  back(){const u=this.undo;this.undo=null;if(u){this.write(u.ch,u.sc);toast('Вернул как было')}},
   ref(id){return(id.startsWith('d-')?this.cols.days:this.cols.items).doc(id)},
-  async push(id){
-    if(this.mode==='local'){this.dirty.delete(id);try{localStorage.setItem(LS,JSON.stringify([...this.m]))}catch{toast('Браузер не даёт сохранить данные')}return}
+  async push(id){this.dirty.add(id);
+    if(this.mode==='local'){this.dirty.delete(id);try{localStorage.setItem(LS,JSON.stringify([...this.own]))}catch{toast('Браузер не даёт сохранить данные')}return}
     if(this.busy.has(id))return;this.busy.add(id);let tries=0;
-    while(this.dirty.has(id)){this.dirty.delete(id);const d=this.m.get(id);
+    while(this.dirty.has(id)){this.dirty.delete(id);const d=this.own.get(id);
       try{await(d?this.ref(id).set(clone(d)):this.ref(id).delete())}
       catch(e){if((e?.code==='unavailable'||e?.code==='resource_exhausted')&&tries++<3){await new Promise(r=>setTimeout(r,900*tries+Math.random()*600));this.dirty.add(id)}
         else banner(e?.code==='quota_exceeded'?'Место в планере закончилось: удали старые записи.':'Последняя правка не сохранилась. Проверь интернет и обнови страницу.')}}
     this.busy.delete(id)},
   async open(){
-    const local=msg=>{try{this.m=new Map(JSON.parse(localStorage.getItem(LS)||'[]'))}catch{}this.mode='local';this.ready=true;banner(msg);changed()};
+    const local=msg=>{try{this.m=this.own=new Map(JSON.parse(localStorage.getItem(LS)||'[]'))}catch{}this.mode='local';this.ready=true;banner(msg);changed()};
     if(!window.claude?.use){navigator.storage?.persist?.().catch(()=>{});return local('')};
     const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
     const uid=await user?.id();
@@ -52,13 +53,14 @@ const store={m:new Map(),ready:false,mode:'load',cols:null,dirty:new Set(),busy:
     const late=setTimeout(()=>banner('Нет связи с хранилищем. Жду интернет…'),10000);const got={};
     const sub=(q,name)=>q.onSnapshot(s=>{
       const isDay=name==='days',seen=new Set();
-      for(const d of s.docs){seen.add(d.id);if(!this.dirty.has(d.id)&&!this.busy.has(d.id))this.m.set(d.id,d.data())}
-      for(const id of[...this.m.keys()])if(id.startsWith('d-')===isDay&&!seen.has(id)&&!this.dirty.has(id)&&!this.busy.has(id))this.m.delete(id);
+      for(const d of s.docs){seen.add(d.id);if(!this.dirty.has(d.id)&&!this.busy.has(d.id))this.own.set(d.id,d.data())}
+      for(const id of[...this.own.keys()])if(id.startsWith('d-')===isDay&&!seen.has(id)&&!this.dirty.has(id)&&!this.busy.has(id))this.own.delete(id);
       if(!s.metadata.fromCache){got[name]=1;if(got.items&&got.days&&!this.ready){this.ready=true;clearTimeout(late);banner('')}}
       if(this.ready||s.docs.length)changed()},
       ()=>{clearTimeout(late);this.ready=false;banner('Связь с хранилищем прервалась. Обнови страницу, чтобы продолжить.')});
     sub(c.limit(1000),'items');sub(this.cols.days.orderBy('date','desc').limit(800),'days')}
 };
+store.own=store.m;
 let tt;
 function toast(text,undo){const b=document.createElement('div'),s=document.createElement('span');s.textContent=text;b.append(s);
   if(undo){const u=document.createElement('button');u.textContent='Отменить';u.onclick=()=>store.back();b.append(u)}

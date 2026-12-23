@@ -117,7 +117,7 @@ newLift(el){cur=el.dataset.id||null;const l=cur&&store.get(cur);openSheet(`<h2>�
 // настройки
 skin(el){store.act('Цвет: '+SKINS[el.dataset.v],[['settings',{...store.settings(),k:'settings',skin:el.dataset.v}]])},
 quiz(){quiz()},pickIcs(){pickFile('.ics,text/calendar',importIcs)},pickJson(){pickFile('.json',importJson)},
-backup(){saveFile(`mayak-${key()}.json`,JSON.stringify({app:'mayak',v:1,data:[...store.m]}))},saveIcs(){saveFile('mayak.ics',toIcs())}};
+backup(){saveFile(`mayak-${key()}.json`,JSON.stringify({app:'mayak',v:1,data:[...store.own]}))},saveIcs(){saveFile('mayak.ics',toIcs())}};
 
 function quiz(){const s=store.settings();openSheet(`<h2>Настроим планер под тебя</h2><div class="two">${inp('name','Как к тебе обращаться?',s.name,'autofocus')}${inp('title','Как назвать планер?',s.title||NAME,'maxlength="40"')}<label>Цвет<select name="skin">${opts(SKINS,s.skin)}</select></label></div><div class="two">${inp('water','Сколько воды в день, мл',s.water,'type="number" min="250" required')}${inp('sleep','Сколько часов сна тебе нужно',s.sleep,'type="number" min="3" max="14" step="0.5" required')}${inp('move','Сколько минут двигаться в день',s.move,'type="number" min="5" required')}</div><h3>Что хочешь видеть каждый день?</h3><div class="two" style="gap:0">${Object.entries(WIDGETS).map(([k,n])=>`<label class="ck"><input type="checkbox" name="w" value="${k}" ${s.widgets.includes(k)?'checked':''}>${n}</label>`).join('')}</div>${inp('goal','Одна цель на ближайший год, если есть')}${inp('habit','Одна маленькая привычка, если есть')}${foot('Начать')}`,
   f=>{const x=new FormData(f),ch=[['settings',{...s,k:'settings',name:x.get('name').trim(),title:x.get('title').trim(),skin:x.get('skin'),water:+x.get('water'),sleep:+x.get('sleep'),move:+x.get('move'),widgets:x.getAll('w')}]];
@@ -149,7 +149,7 @@ for(const n of['pointerup','pointercancel'])document.addEventListener(n,()=>{if(
 function slideOk(t,b,m){if(b.classList.contains('ok'))return;b.style.setProperty('--d',m+'px');b.style.setProperty('--o',0);b.classList.add('ok');db.a+=db.f*Math.PI*2;db.to+=db.f?Math.PI*2:0;db.f=0;setTimeout(()=>wkFinish(t),still.matches?0:420)}
 document.addEventListener('click',e=>{if(e.target.closest('#nav a[href="#coaches"]')&&!chat.busy){ui.ag=false;if(ui.tab==='coaches')render()}});
 
-let had=null;function medalCheck(){const e=earned();if(had){const n=e.find(x=>!had.includes(x));if(n){const m=MEDALS.find(x=>n===x[0]+n.slice(-1)&&n.slice(0,-1)===x[0]);if(m){const show=()=>$('#toast button')?setTimeout(show,1500):toast(`Новая медаль: ${m[1]}, ${TIERS[+n.slice(-1)][0]}`);setTimeout(show,1600)}}}had=e}
+let had=null;function medalCheck(){if(store.sc)return;const e=earned();if(had){const n=e.find(x=>!had.includes(x));if(n){const m=MEDALS.find(x=>n===x[0]+n.slice(-1)&&n.slice(0,-1)===x[0]);if(m){const show=()=>$('#toast button')?setTimeout(show,1500):toast(`Новая медаль: ${m[1]}, ${TIERS[+n.slice(-1)][0]}`);setTimeout(show,1600)}}}had=e}
 
 // Своя картинка агента: кадр выбирается пальцем, хранится маленький квадрат в личных записях
 const crop={img:null,x:0,y:0,z:1,drag:null};
@@ -219,7 +219,7 @@ function putHealth(rows){const ch=rows.map(([d,x])=>{const o={};for(const t in x
 function importCsv(t){const L=t.trim().split(/\r?\n/).map(l=>l.split(/[;,\t]/).map(x=>x.trim().replace(/^"|"$/g,''))),H=L.shift().map(x=>x.toLowerCase()),c=n=>H.findIndex(h=>n.test(h)),C={date:c(/^(дата|date|day)/),steps:c(/шаг|step/),sleep:c(/сон|sleep/),water:c(/вод|water/),move:c(/движ|актив|active|exercise/)};if(C.date<0)throw 0;
   putHealth(L.filter(r=>isDate(r[C.date])).map(r=>[r[C.date],Object.fromEntries(['steps','sleep','water','move'].filter(k=>C[k]>=0&&num(r[C[k]])>0).map(k=>[k,num(r[C[k]])]))]))}
 
-Object.assign(A,FA,HA,DA);
+Object.assign(A,FA,HA,DA,NA);
 // События страницы
 const go=t=>{if(location.hash!=='#'+t)location.hash=t;ui.tab=t};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(f){if(b.type==='checkbox'&&!store.ready)e.preventDefault();f(b,e)}});
