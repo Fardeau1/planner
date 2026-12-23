@@ -88,8 +88,10 @@ const mins=t=>{const[h,m]=t.split(':');return h*60+ +m},hhmm=n=>p2(Math.floor(n/
 function score(k){const s=store.norms(),d=store.day(k),on=w=>s.widgets.includes(w),r=[],l=itemsOn(k).filter(e=>e.task),h=store.all('habit').filter(x=>habitOn(x,k));
   if(l.length)r.push(l.filter(e=>e.done?.[k]).length/l.length);if(on('habits')&&h.length)r.push(h.filter(x=>d.habits?.[x.id]).length/h.length);
   for(const m of['water','sleep','move'])if(on(m))r.push(Math.min(1,(d[m]||0)/s[m]));return r.length?Math.round(r.reduce((a,b)=>a+b,0)/r.length*100):0}
+// встроенные категории расходов и свои, добавленные в настройках
+const outs=()=>{const{other,...o}=OUT;return{...o,...Object.fromEntries((store.settings().cats||[]).map(c=>[c.id,esc(c.n)])),other}};
 const cash=v=>(Math.round((+v||0)*100)/100).toLocaleString('ru-RU')+(store.settings().cur?' '+store.settings().cur:'');
-function month(m){const r={inc:0,out:0,by:{},rows:[]};for(const d of store.all('day'))if(d.date.startsWith(m))(d.spend||[]).forEach((x,i)=>{const v=+x.v||0;r.rows.push({...x,date:d.date,i});if(x.in)r.inc+=v;else{r.out+=v;const c=OUT[x.cat]?x.cat:'other';r.by[c]=(r.by[c]||0)+v}});
+function month(m){const O=outs(),r={inc:0,out:0,by:{},rows:[]};for(const d of store.all('day'))if(d.date.startsWith(m))(d.spend||[]).forEach((x,i)=>{const v=+x.v||0;r.rows.push({...x,date:d.date,i});if(x.in)r.inc+=v;else{r.out+=v;const c=O[x.cat]?x.cat:'other';r.by[c]=(r.by[c]||0)+v}});
   r.rows.sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.i-a.i);return r}
 function stats(){const s=store.settings(),d=store.all('day').sort((a,b)=>a.date<b.date?-1:1),sum=f=>d.reduce((a,x)=>a+(+f(x)||0),0);
   let run=0,best=0,prev='';for(const x of d){if((x.water||0)>=s.water){run=prev&&add(prev,1)===x.date?run+1:1;prev=x.date;best=Math.max(best,run)}}

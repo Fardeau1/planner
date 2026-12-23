@@ -1,9 +1,9 @@
-// ИИ: разбор быстрых записей и чат с помощниками.
+// ИИ: разбор быстрых записей и чат с агентами.
 let sample=null,dict=null,downloads=null;
-const FORMAT=`Каждый элемент items: {"type":...} и поля по типу:
+const FORMAT=()=>`Каждый элемент items: {"type":...} и поля по типу:
 task|event: title, date "YYYY-MM-DD" или null, time "HH:MM" или null, end, cat (${Object.keys(CATS).join('|')}), repeat (${Object.keys(REP).join('|')}), remind (минут до начала). День рождения: event, repeat yearly, cat people.
 note: title, body, list [строки]; buy: list [покупки]; goal: title, why, due, steps [строки]; challenge: title, days (5..31); habit: title.
-water: value мл (добавить); sleep: value часов; move: value минут (добавить); steps: value шагов; read: value минут; spend (расход): value, title, cat (${Object.keys(OUT).join('|')}); income (доход): value, title, cat (${Object.keys(INC).join('|')}); mood: value 1..5 (1 очень плохо);
+water: value мл (добавить); sleep: value часов; move: value минут (добавить); steps: value шагов; read: value минут; spend (расход): value, title, cat (${Object.entries(outs()).map(([a,b])=>a+' это '+b).join(', ')}); income (доход): value, title, cat (${Object.keys(INC).join('|')}); mood: value 1..5 (1 очень плохо);
 lift: title, sets [{"w":кг,"r":повторы}]; tracker: id, value (добавить).
 done: id (дело или привычка), date; change: id (дело), date, time, title; remove: id (дело).
 date указывай, если речь не о сегодняшнем дне. id бери только из данных.`;
@@ -16,7 +16,7 @@ function context(){const t=key(),s=store.settings(),L=[`Сейчас ${nice(t,{w
   L.push('Челленджи:',...store.all('challenge').map(c=>`${c.title}: ${Object.keys(c.done||{}).length} из ${c.days}`));
   L.push('Привычки:',...store.all('habit').map(h=>`${h.id} | ${h.title}`),'Свои трекеры:',...store.all('tracker').map(h=>`${h.id} | ${h.title}, ${h.unit}`));
   L.push('Заметки:',...store.all('note').slice(0,15).map(n=>`${n.title}: ${n.body||''} ${(n.list||[]).map(x=>x.t).join(', ')}`.slice(0,220)));
-  const mm=month(t.slice(0,7));L.push(`Деньги за месяц: доходы ${mm.inc}, расходы ${mm.out}, лимит расходов ${s.budget||'не задан'}. По категориям: ${Object.entries(mm.by).map(([a,b])=>OUT[a]+' '+b).join(', ')}`);
+  const mm=month(t.slice(0,7));L.push(`Деньги за месяц: доходы ${mm.inc}, расходы ${mm.out}, лимит расходов ${s.budget||'не задан'}. По категориям: ${Object.entries(mm.by).map(([a,b])=>outs()[a]+' '+b).join(', ')}`);
   L.push(`Нормы: вода ${s.water} мл, сон ${s.sleep} ч, движение ${s.move} мин. Последние 7 дней:`);
   for(let i=6;i>=0;i--){const d=store.day(add(t,-i));L.push(`${d.date}: вода ${d.water||0}, сон ${d.sleep||'?'}, движение ${d.move||0}, шаги ${d.steps||0}, настроение ${d.mood?MOODS[d.mood-1]:'?'}`)}
   return L.join('\n')}
@@ -44,7 +44,7 @@ function plan(items){const w=new Map(),labels=[],t=key();
       case'sleep':if(v)day(k,d=>d.sleep=Math.min(v,24)),labels.push(`${v} ч: сон`);break;
       case'steps':if(v)day(k,d=>d.steps=Math.round(v)),labels.push(`${v}: шаги`);break;
       case'mood':if(v>=1&&v<=5)day(k,d=>d.mood=Math.round(v)),labels.push(`${MOODS[Math.round(v)-1]}: настроение`);break;
-      case'spend':case'income':if(v){const inn=x.type==='income',c=inn?INC:OUT,o={t:ti||(inn?'Доход':'Покупка'),v,cat:c[x.cat]?x.cat:'other',...(inn?{in:true}:{})};day(k,d=>d.spend=[...(d.spend||[]),o]);labels.push(`${o.t}, ${cash(v)}: ${inn?'доходы':'расходы'}`)}break;
+      case'spend':case'income':if(v){const inn=x.type==='income',c=inn?INC:outs(),o={t:ti||(inn?'Доход':'Покупка'),v,cat:c[x.cat]?x.cat:'other',...(inn?{in:true}:{})};day(k,d=>d.spend=[...(d.spend||[]),o]);labels.push(`${o.t}, ${cash(v)}: ${inn?'доходы':'расходы'}`)}break;
       case'lift':{const s=(Array.isArray(x.sets)?x.sets:[]).slice(0,30).map(q=>({w:num(q?.w,2000),r:Math.round(num(q?.r,1000))})).filter(q=>q.r);if(ti&&s.length){w.set(newId(),{k:'lift',title:ti,date:k,sets:s});labels.push(`${ti}: силовые`)}}break;
       case'tracker':if(e?.k==='tracker'&&v)day(k,d=>d.tr={...d.tr,[x.id]:(d.tr?.[x.id]||0)+v}),labels.push(`+${v} ${e.unit}: ${e.title}`);break;
       case'done':if(e?.k==='event'){const q=e.date?(isDate(x.date)?x.date:(e.repeat||'none')==='none'?e.date:t):'any';e.done={...e.done,[q]:true};w.set(x.id,e);labels.push(`${e.title}: сделано`)}
@@ -58,7 +58,7 @@ function parseLocal(s){let t=s.trim(),l=t.toLowerCase(),m;const T=key();
   if((m=l.match(/^(?:я\s+)?спал[а]?\s+(\d+(?:[.,]\d+)?)/)))return[{type:'sleep',value:num(m[1])}];
   if((m=l.match(/(\d[\d\s]*)\s*шаг/)))return[{type:'steps',value:num(m[1].replace(/\s/g,''))}];
   if((m=t.match(/^(?:доход|получил[а]?|зарплата)\s+(.*?)(\d+(?:[.,]\d+)?)\s*(.*)$/i)))return[{type:'income',value:m[2],title:(m[1]+m[3]).trim()||(/^зарплата/i.test(t)?'Зарплата':'Доход'),cat:/^зарплата/i.test(t)?'salary':'other'}];
-  if((m=t.match(/^(?:расход|потратил[а]?)\s+(\d+(?:[.,]\d+)?)\s*(?:на\s+)?(.*)$/i)))return[{type:'spend',value:m[1],title:m[2]}];
+  if((m=t.match(/^(?:расход|потратил[а]?)\s+(\d+(?:[.,]\d+)?)\s*(?:на\s+)?(.*)$/i)))return[{type:'spend',value:m[1],title:m[2],cat:guessCat(m[2])}];
   if((m=t.match(/^купить\s+(.+)/i)))return[{type:'buy',list:m[1].split(/,|\s+и\s+/)}];
   if((m=t.match(/^(?:заметка|запиши)[:\s]+(.+)/is)))return[{type:'note',title:m[1].slice(0,60),body:m[1].length>60?m[1]:''}];
   if((m=t.match(/^цель[:\s]+(.+)/i)))return[{type:'goal',title:m[1]}];
@@ -74,7 +74,7 @@ function parseLocal(s){let t=s.trim(),l=t.toLowerCase(),m;const T=key();
   x.title=t.replace(/\s+/g,' ').trim()||s;return[x]}
 async function understand(s){const q=parseLocal(s);
   if(!sample||['water','sleep','steps'].includes(q[0].type)&&s.length<32)return q;
-  const r=await sample.json(`Ты разбираешь записи в личный планер. Преврати фразу пользователя в действия и ответь только JSON {"items":[...]}. В одной фразе может быть несколько действий. Ничего не придумывай сверх сказанного. Если это дело без даты, date null. "Купить ..." это buy. Названия коротко, на языке фразы.\n${FORMAT}\n\nДанные планера:\n${context()}\n\nФраза пользователя: ${JSON.stringify(s)}`,{cache:false});
+  const r=await sample.json(`Ты разбираешь записи в личный планер. Преврати фразу пользователя в действия и ответь только JSON {"items":[...]}. В одной фразе может быть несколько действий. Ничего не придумывай сверх сказанного. Если это дело без даты, date null. "Купить ..." это buy. Названия коротко, на языке фразы.\n${FORMAT()}\n\nДанные планера:\n${context()}\n\nФраза пользователя: ${JSON.stringify(s)}`,{cache:false});
   return Array.isArray(r?.items)?r.items:q}
 const chat={id:'keeper',busy:false,text:'',pending:null,ask:'',error:'',ctl:null};
 async function searchWeb(q){q=q.trim();if(!q||chat.busy)return;if(!sample)return toast('Поиск работает, когда планер открыт в Claude со входом в аккаунт');
@@ -86,7 +86,7 @@ async function say(text){text=text.trim();if(!text||chat.busy)return;const id=ch
   if(!sample){toast('ИИ доступен, когда планер открыт в Claude со входом в аккаунт');return}
   Object.assign(chat,{busy:true,text:'',pending:null,ask:text,error:'',ctl:new AbortController()});render();
   const old=(store.get(doc)?.msgs||[]);let prop=[];
-  const rules=`Ты помощник «${c[1]}» внутри личного планера «${store.settings().title||NAME}». ${c[3]} Отвечай на языке пользователя, тепло, конкретно и коротко, обычным текстом без разметки. Ты видишь данные планера ниже. Чтобы что-то записать, перенести, отметить или убрать, вызови инструмент propose: пользователь увидит список и сам нажмёт «Добавить». Не говори, что уже записано. Не ставь диагнозы и не назначай лечение, диеты или дозы: с такими вопросами направляй к врачу.\n${FORMAT}\n\nДанные планера:\n${context()}`;
+  const rules=`Тебя зовут ${PETS[id][0]}, ты агент «${c[1]}» внутри личного планера «${store.settings().title||NAME}». ${c[3]} Отвечай на языке пользователя, тепло, конкретно и коротко, обычным текстом без разметки. Ты видишь данные планера ниже. Чтобы что-то записать, перенести, отметить или убрать, вызови инструмент propose: пользователь увидит список и сам нажмёт «Добавить». Не говори, что уже записано. Не ставь диагнозы и не назначай лечение, диеты или дозы: с такими вопросами направляй к врачу.\n${FORMAT()}\n\nДанные планера:\n${context()}`;
   try{const r=await sample([{role:'user',content:rules},{role:'assistant',content:'Понятно, готов помочь.'},...old.slice(-12).map(m=>({role:m.r,content:m.t})),{role:'user',content:text}],
       {cache:false,signal:chat.ctl.signal,onText:({text:t})=>{chat.text=t;const e=$('#live');if(e)e.textContent=t},
        tools:[{name:'propose',description:'Предложить изменения в планере. Они ждут согласия пользователя.',inputSchema:{type:'object',properties:{items:{type:'array',items:{type:'object'}}},required:['items']},execute:({items})=>{const p=plan([...prop,...(items||[])]);if(p.labels.length<=plan(prop).labels.length)throw new Error('Не удалось разобрать items, проверь поля');prop.push(...items);return'Показано пользователю: '+p.labels.join('; ')}}]});
