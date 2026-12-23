@@ -244,3 +244,4 @@ input[type=range]{appearance:none;-webkit-appearance:none;height:34px;min-height
 .board .glass,.board .donut,.board .ring{max-width:100%}@media(max-width:620px){.arr .arrb{flex-wrap:wrap}.arr .arrb p{flex:1 1 100%}:is([data-z=l],[data-z=x]) .glass{width:170px}}
 @media(max-width:270px){:is([data-z=l],[data-z=x]) .big{font-size:26px}:is([data-z=l],[data-z=x]) .glass{width:110px}:is([data-z=l],[data-z=x]) .ring{width:96px}:is([data-z=l],[data-z=x]) .ring b{font-size:20px}:is([data-z=l],[data-z=x]) .face{width:44px;height:46px}:is([data-z=l],[data-z=x]) .face .pet{--ph:44px}:is([data-z=l],[data-z=x]) .wh h2{font-size:14px}:is([data-z=l],[data-z=x]) .wh .px{width:24px;height:24px}:is([data-z=l],[data-z=x]) .donut{width:120px}.home:not(.arr) [data-z=s],.home:not(.arr) [data-z=s] .in{min-height:0}}
 .home:not(.arr) .rz{width:15px;height:15px}.home:not(.arr) .rz::after{right:5px;bottom:5px;width:9px;height:9px}
+@media(max-width:900px){.dw{max-width:290px;margin:auto}}
