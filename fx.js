@@ -1,6 +1,7 @@
 // Движение: предметы виджетов, вода, гантель, частицы и отклик агентов на отметки.
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 const PROPS={
+meal:'<g class="mv"><path fill="url(#x-g)" d="M7 23C5 13 12 7 18 10c3-7 13-6 15 1 7-1 10 6 8 12z"/><circle cx="19" cy="18" r="5" fill="url(#x-p)"/><circle cx="30" cy="17" r="4" fill="url(#x-y)"/></g><path fill="url(#x-v)" d="M4 23h40c0 11-7 19-20 19S4 34 4 23z"/><path d="M10 29c1 4 4 7 8 9" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6" fill="none"/>',
 agent:'<path fill="url(#x-v)" d="M24 4c3 11 9 17 20 20-11 3-17 9-20 20-3-11-9-17-20-20C15 21 21 15 24 4z"/><path fill="#ffe27a" d="M39 5c1 4 3 6 6 7-3 1-5 3-6 7-1-4-3-6-6-7 3-1 5-3 6-7z"/>',
 cal:'<rect x="6" y="9" width="36" height="34" rx="9" fill="#fff"/><path fill="url(#x-p)" d="M15 9h18a9 9 0 0 1 9 9v2H6v-2a9 9 0 0 1 9-9z"/><path d="M16 5v8M32 5v8" stroke="#ffe27a" stroke-width="4" stroke-linecap="round"/><path class="mv" d="M16 31l6 6 11-11" stroke="#1f8a47" stroke-width="4.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
 money:'<g class="mv"><circle cx="24" cy="24" r="19" fill="url(#x-y)"/><circle cx="24" cy="24" r="13.500" fill="none" stroke="#c98a00" stroke-width="2.500" opacity=".6"/><path fill="#b87a00" d="M24 15l2.700 5.500 6 .9-4.300 4.200 1 6-5.400-2.800-5.400 2.800 1-6-4.300-4.200 6-.9z"/><path d="M12 17q4-7 11-8" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7" fill="none"/></g>',
@@ -36,11 +37,11 @@ function party(at,n=130,kind){navigator.vibrate?.(n>50?35:12);if(still.matches)r
       else if(p.k){g.scale(p.s,p.s);g.fill(P[p.k])}else if(p.r){g.scale(1,Math.abs(Math.cos(p.a*2))*.8+.2);g.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66)}else{g.beginPath();g.arc(0,0,p.s/2.4,0,7);g.fill()}g.restore()}requestAnimationFrame(f)})(now)}
 
 // Что изменилось, тот виджет и его агент и радуются
-const WA={cal:'keeper',agent:'keeper',money:'money',mood:'calm',water:'food',sleep:'sleep',move:'move',steps:'move',train:'move',habits:'goals',focus:'focus',breath:'calm',read:'study',goals:'goals',notes:'content',week:'keeper',medals:'goals',own:'keeper',cycle:'calm'};
+const WA={cal:'keeper',agent:'keeper',money:'money',mood:'calm',water:'food',meal:'food',sleep:'sleep',move:'move',steps:'move',train:'move',habits:'goals',focus:'focus',breath:'calm',read:'study',goals:'goals',notes:'content',week:'keeper',medals:'goals',own:'keeper',cycle:'calm'};
 let fxs=null,lastTap=null;document.addEventListener('pointerdown',e=>{lastTap={x:e.clientX,y:e.clientY,width:0,height:0,t:performance.now()}},true);
 function fxOn(before,changes){const w=new Set(),cnt=o=>Object.values(o||{}).filter(Boolean).length,sum=o=>Object.values(o||{}).reduce((a,b)=>a+(+b||0),0);
   changes.forEach(([id,b],i)=>{const a=before[i]?.[1]||{};if(!b)return;
-    if(b.k==='day'){for(const f of['water','sleep','move','steps','read','focus','breath'])if((+b[f]||0)>(+a[f]||0))w.add(f);if((b.wo||0)>(a.wo||0))w.add('train');if((b.spend||[]).length>(a.spend||[]).length)w.add('money');if(b.mood&&b.mood!==a.mood)w.add('mood');if(cnt(b.habits)>cnt(a.habits))w.add('habits');if(sum(b.tr)>sum(a.tr))w.add('own')}
+    if(b.k==='day'){for(const f of['water','sleep','move','steps','read','focus','breath'])if((+b[f]||0)>(+a[f]||0))w.add(f);if((b.wo||0)>(a.wo||0))w.add('train');if((b.spend||[]).length>(a.spend||[]).length)w.add('money');if((b.meals||[]).length>(a.meals||[]).length)w.add('meal');if(b.mood&&b.mood!==a.mood)w.add('mood');if(cnt(b.habits)>cnt(a.habits))w.add('habits');if(sum(b.tr)>sum(a.tr))w.add('own')}
     else if(b.k==='event'){if(cnt(b.done)>cnt(a.done)||!before[i]?.[1])w.add('cal')}
     else if(b.k==='goal'){if((b.done&&!a.done)||(b.steps||[]).filter(x=>x.d).length>(a.steps||[]).filter(x=>x.d).length||!a.k)w.add('goals')}
     else if(b.k==='challenge'||b.k==='habit'){if(cnt(b.done)>cnt(a.done)||!a.k)w.add('habits')}else if(b.k==='note')w.add('notes')});

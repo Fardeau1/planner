@@ -1,5 +1,5 @@
 // Действия, окна, тренировки, импорт и запуск.
-$('#defs').innerHTML=petDefs()+fxDefs();
+$('#defs').innerHTML=fxDefs();
 const sheet=$('#sheet');let onClose=null,sheetSave=null;
 function openSheet(html,save){sheetSave=save||null;sheet.innerHTML=`<form data-f="sheet">${html}</form>`;if(!sheet.open)sheet.showModal();sheet.scrollTop=0}
 sheet.addEventListener('close',()=>{document.body.append($('#toast'));onClose?.();onClose=null;sheet.replaceChildren()});
@@ -219,6 +219,7 @@ function putHealth(rows){const ch=rows.map(([d,x])=>{const o={};for(const t in x
 function importCsv(t){const L=t.trim().split(/\r?\n/).map(l=>l.split(/[;,\t]/).map(x=>x.trim().replace(/^"|"$/g,''))),H=L.shift().map(x=>x.toLowerCase()),c=n=>H.findIndex(h=>n.test(h)),C={date:c(/^(дата|date|day)/),steps:c(/шаг|step/),sleep:c(/сон|sleep/),water:c(/вод|water/),move:c(/движ|актив|active|exercise/)};if(C.date<0)throw 0;
   putHealth(L.filter(r=>isDate(r[C.date])).map(r=>[r[C.date],Object.fromEntries(['steps','sleep','water','move'].filter(k=>C[k]>=0&&num(r[C[k]])>0).map(k=>[k,num(r[C[k]])]))]))}
 
+Object.assign(A,FA);
 // События страницы
 const go=t=>{if(location.hash!=='#'+t)location.hash=t;ui.tab=t};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(f){if(b.type==='checkbox'&&!store.ready)e.preventDefault();f(b,e)}});

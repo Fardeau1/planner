@@ -4,7 +4,7 @@ const FORMAT=()=>`Каждый элемент items: {"type":...} и поля п
 task|event: title, date "YYYY-MM-DD" или null, time "HH:MM" или null, end, cat (${Object.keys(CATS).join('|')}), repeat (${Object.keys(REP).join('|')}), remind (минут до начала). День рождения: event, repeat yearly, cat people.
 note: title, body, list [строки]; buy: list [покупки]; goal: title, why, due, steps [строки]; challenge: title, days (5..31); habit: title.
 water: value мл (добавить); sleep: value часов; move: value минут (добавить); steps: value шагов; read: value минут; spend (расход): value, title, cat (${Object.entries(outs()).map(([a,b])=>a+' это '+b).join(', ')}); income (доход): value, title, cat (${Object.keys(INC).join('|')}); mood: value 1..5 (1 очень плохо);
-lift: title, sets [{"w":кг,"r":повторы}]; tracker: id, value (добавить).
+meal (блюдо в плане еды): date, slot (b завтрак, l обед, d ужин, s перекус), title, ing (продукты на одну порцию с граммами, через запятую), kcal, p, f, c (примерное КБЖУ одной порции: ккал и граммы белков, жиров, углеводов); lift: title, sets [{"w":кг,"r":повторы}]; tracker: id, value (добавить).
 done: id (дело или привычка), date; change: id (дело), date, time, title; remove: id (дело).
 date указывай, если речь не о сегодняшнем дне. id бери только из данных.`;
 function context(){const t=key(),s=store.settings(),L=[`Сейчас ${nice(t,{weekday:'long',day:'numeric',month:'long',year:'numeric'})} (${t}), ${new Date().toTimeString().slice(0,5)}. Имя: ${s.name||'не указано'}. Режим: ${(PACE[s.pace]||PACE.normal)[0]}. Слово года: ${s.word||'нет'}.`];
@@ -17,6 +17,7 @@ function context(){const t=key(),s=store.settings(),L=[`Сейчас ${nice(t,{w
   L.push('Привычки:',...store.all('habit').map(h=>`${h.id} | ${h.title}`),'Свои трекеры:',...store.all('tracker').map(h=>`${h.id} | ${h.title}, ${h.unit}`));
   L.push('Заметки:',...store.all('note').slice(0,15).map(n=>`${n.title}: ${n.body||''} ${(n.list||[]).map(x=>x.t).join(', ')}`.slice(0,220)));
   const mm=month(t.slice(0,7));L.push(`Деньги за месяц: доходы ${mm.inc}, расходы ${mm.out}, лимит расходов ${s.budget||'не задан'}. По категориям: ${Object.entries(mm.by).map(([a,b])=>outs()[a]+' '+b).join(', ')}`);
+  {const g=goalF();L.push(`Нормы питания в день: ${g.kcal} ккал, белки ${g.p} г, жиры ${g.f} г, углеводы ${g.c} г. План еды (КБЖУ примерное):`);for(let i=-7;i<14;i++){const q=add(t,i),l=mealsOf(q);if(l.length)L.push(`${q}: ${l.map(m=>`${SLOTS[m.s]} ${m.t}${m.kcal?` (${m.kcal} ккал, Б ${m.p}, Ж ${m.f}, У ${m.c})`:''}`).join('; ')}`.slice(0,500))}L.push('Список продуктов: '+(store.get('buy')?.list||[]).filter(x=>!x.d).map(x=>x.t).join(', ').slice(0,600))}
   L.push(`Нормы: вода ${s.water} мл, сон ${s.sleep} ч, движение ${s.move} мин. Последние 7 дней:`);
   for(let i=6;i>=0;i--){const d=store.day(add(t,-i));L.push(`${d.date}: вода ${d.water||0}, сон ${d.sleep||'?'}, движение ${d.move||0}, шаги ${d.steps||0}, настроение ${d.mood?MOODS[d.mood-1]:'?'}`)}
   return L.join('\n')}
@@ -45,6 +46,7 @@ function plan(items){const w=new Map(),labels=[],t=key();
       case'steps':if(v)day(k,d=>d.steps=Math.round(v)),labels.push(`${v}: шаги`);break;
       case'mood':if(v>=1&&v<=5)day(k,d=>d.mood=Math.round(v)),labels.push(`${MOODS[Math.round(v)-1]}: настроение`);break;
       case'spend':case'income':if(v){const inn=x.type==='income',c=inn?INC:outs(),o={t:ti||(inn?'Доход':'Покупка'),v,cat:c[x.cat]?x.cat:'other',...(inn?{in:true}:{})};day(k,d=>d.spend=[...(d.spend||[]),o]);labels.push(`${o.t}, ${cash(v)}: ${inn?'доходы':'расходы'}`)}break;
+      case'meal':if(!ti)break;{const s=SLOTS[x.slot]?x.slot:'d',ing=Array.isArray(x.ing)?arr(x.ing).join(', ').slice(0,600):txt(x.ing,600),n=clean(x)||countLocal(ti,ing)||{};day(k,d=>d.meals=[...(d.meals||[]),{id:newId(),t:ti.slice(0,80),s,ing,...n}].slice(-20));labels.push(`${ti}: ${SLOTS[s].toLowerCase()}, ${when(k)}${n.kcal?`, ≈ ${n.kcal} ккал`:''}`)}break;
       case'lift':{const s=(Array.isArray(x.sets)?x.sets:[]).slice(0,30).map(q=>({w:num(q?.w,2000),r:Math.round(num(q?.r,1000))})).filter(q=>q.r);if(ti&&s.length){w.set(newId(),{k:'lift',title:ti,date:k,sets:s});labels.push(`${ti}: силовые`)}}break;
       case'tracker':if(e?.k==='tracker'&&v)day(k,d=>d.tr={...d.tr,[x.id]:(d.tr?.[x.id]||0)+v}),labels.push(`+${v} ${e.unit}: ${e.title}`);break;
       case'done':if(e?.k==='event'){const q=e.date?(isDate(x.date)?x.date:(e.repeat||'none')==='none'?e.date:t):'any';e.done={...e.done,[q]:true};w.set(x.id,e);labels.push(`${e.title}: сделано`)}

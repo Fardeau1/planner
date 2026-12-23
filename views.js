@@ -146,6 +146,7 @@ function brief(a){const k=key(),d=store.day(k),s=store.norms(),avg=f=>{const v=l
   const l=itemsOn(k).filter(e=>e.task),ok=l.filter(e=>e.done?.[k]).length;
   if(a==='keeper')return l.length?r(ok===l.length?'Все дела на сегодня сделаны.':`Сделано ${ok} из ${l.length}. Дальше: ${l.find(e=>!e.done?.[k]).title}`,ok,l.length):r('На сегодня дел нет. Можно отдохнуть или добавить одно.');
   if(a==='move'){let n=0;for(let i=0;i<7;i++)n+=+store.day(add(monday(k),i)).wo||0;const g=store.get('plan')?.per||3;return r(n>=g?`На этой неделе уже ${n}. Можно восстановиться.`:`Тренировок на неделе: ${n} из ${g}.`,n,g)}
+  if(a==='food'&&mealsOf(k).some(m=>m.kcal)){const p=sumF(mealsOf(k)).p,g=goalF().p;return r(p>=g?'Белка на сегодня хватает.':`Белка сегодня ${ru(Math.round(p))} из ${g} г.`,p,g)}
   if(a==='food')return r(d.water>=s.water?'Норма воды на сегодня есть.':`Воды сегодня ${ru(d.water)} из ${ru(s.water)} мл.`,d.water||0,s.water);
   if(a==='money'){const m=month(k.slice(0,7)),t=Object.entries(m.by).sort((x,y)=>y[1]-x[1])[0],n=(s.cats||[]).find(c=>c.id===t?.[0])?.n||OUT[t?.[0]];return t?r(`Больше всего в этом месяце: ${n}, ${cash(t[1])}.`,s.budget?m.out:0,s.budget):r('Расходов в этом месяце пока нет.')}
   if(a==='sleep'){const v=avg('sleep');return v?r(`В среднем за неделю ${ru(Math.round(v*10)/10)} ч сна${v<s.sleep-.5?'. Попробуй лечь на полчаса раньше.':'.'}`,v,s.sleep):r('Отметь сон, и я посчитаю среднее за неделю.')}

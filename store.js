@@ -20,7 +20,7 @@ const store={m:new Map(),ready:false,mode:'load',cols:null,dirty:new Set(),busy:
   all(k){const r=[];for(const[id,d]of this.m)if(d.k===k)r.push({id,...d});return r},
   day(k){return{k:'day',date:k,...this.m.get('d-'+k)}},
   settings(){const v=this.m.get('settings'),r={water:2000,cup:250,sleep:8,move:30,name:'',cycle:false,cycleStart:'',cycleLen:28,periodLen:5,steps:8000,read:20,title:'',cur:'',budget:0,cal:'',skin:'garden',widgets:Object.keys(WIDGETS),...v};
-    if(v&&!v.wv)r.widgets=[...new Set([...(v.widgets||[]),...NEWW])];r.widgets=Object.keys(WIDGETS).filter(w=>r.widgets.includes(w));r.wv=2;return r},
+    if(v&&!v.wv)r.widgets=[...new Set([...(v.widgets||[]),...NEWW])];if(v&&(v.wv||0)<3)r.widgets=[...r.widgets,'meal'];r.widgets=Object.keys(WIDGETS).filter(w=>r.widgets.includes(w));r.wv=3;return r},
   // нормы с учётом выбранного режима
   norms(){const s=this.settings(),m=(PACE[s.pace]||PACE.normal)[2];return{...s,move:Math.max(1,Math.round(s.move*m)),steps:Math.max(1,Math.round(s.steps*m))}},
   // changes: [[id, документ или null], ...]
