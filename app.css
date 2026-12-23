@@ -198,3 +198,4 @@ input[type=range]{appearance:none;-webkit-appearance:none;height:34px;min-height
 :root[data-look=light] .w-agent{background:color-mix(in srgb,#1d1533 90%,transparent)}@media(prefers-color-scheme:light){:root[data-look=auto] .w-agent{background:color-mix(in srgb,#1d1533 90%,transparent)}}
 #toast span{flex:1;min-width:0}#toast button{flex:none}@media(max-width:860px){.glass canvas,.pet>svg,.px{filter:none!important}}
 .wh{gap:7px}.wh h2{font-size:17px;overflow-wrap:normal}.wh .px{width:36px;height:36px}.face{width:66px;height:72px;margin-right:-4px}.face .pet{--ph:70px}.wh a{width:28px}@media(max-width:270px){.wh h2{font-size:13px;overflow-wrap:anywhere}.wh .px{width:22px;height:22px}.face{width:42px;height:44px}.face .pet{--ph:42px}}
+.pic{width:120%;height:120%;margin:-12% -10% 0}

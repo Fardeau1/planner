@@ -158,7 +158,8 @@ async function loadPic(f){const i=new Image();i.src=await new Promise((ok,no)=>{
 function cropDraw(c){const g=c.getContext('2d',{willReadFrequently:true}),n=c.width,i=crop.img,w=Math.min(i.width,i.height)/crop.z;g.clearRect(0,0,n,n);g.drawImage(i,crop.x*i.width-w/2,crop.y*i.height-w/2,w,w,0,0,n,n);if($('#cb')?.checked)cutBg(g,n)}
 const cropShow=()=>{const c=$('#crop');if(c&&crop.img)cropDraw(c)};
 // Фон считается ровным, если углы кадра одного цвета; заливаем от краёв внутрь
-function cutBg(g,n){const D=g.getImageData(0,0,n,n),p=D.data,at=i=>[p[i*4],p[i*4+1],p[i*4+2]],C=[0,n-1,n*n-n,n*n-1].map(at),d=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2]),B=C.find(a=>C.filter(b=>d(a,b)<36).length>2);if(!B)return;
+function cutBg(g,n){const D=g.getImageData(0,0,n,n),p=D.data;if([0,n-1,n*n-n,n*n-1].filter(i=>p[i*4+3]<20).length>2)return; // фон уже прозрачный
+  const at=i=>[p[i*4],p[i*4+1],p[i*4+2]],C=[0,n-1,n*n-n,n*n-1].map(at),d=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2]),B=C.find(a=>C.filter(b=>d(a,b)<36).length>2);if(!B)return;
   const seen=new Uint8Array(n*n),q=[];for(let i=0;i<n;i++)q.push(i,n*n-n+i,i*n,i*n+n-1);while(q.length){const i=q.pop();if(seen[i])continue;const e=d(at(i),B);if(e>66)continue;seen[i]=1;p[i*4+3]=e<40?0:Math.round((e-40)/26*200);const x=i%n;if(x)q.push(i-1);if(x<n-1)q.push(i+1);if(i>=n)q.push(i-n);if(i<n*n-n)q.push(i+n)}g.putImageData(D,0,0)}
 document.addEventListener('input',e=>{if(e.target.id==='cz')crop.z=16**(e.target.value/100);if(['cz','cb'].includes(e.target.id))cropShow()});
 document.addEventListener('pointerdown',e=>{if(e.target.id==='crop'){crop.drag=[e.clientX,e.clientY,crop.x,crop.y];e.target.setPointerCapture(e.pointerId)}});
