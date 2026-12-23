@@ -1,5 +1,5 @@
 // Действия, окна, тренировки, импорт и запуск.
-$('#defs').innerHTML=fxDefs();
+$('#defs').innerHTML=petDefs()+fxDefs();
 const sheet=$('#sheet');let onClose=null,sheetSave=null;
 function openSheet(html,save){sheetSave=save||null;sheet.innerHTML=`<form data-f="sheet">${html}</form>`;if(!sheet.open)sheet.showModal();sheet.scrollTop=0}
 sheet.addEventListener('close',()=>{document.body.append($('#toast'));onClose?.();onClose=null;sheet.replaceChildren()});
