@@ -1,4 +1,5 @@
 // Действия, окна, тренировки, импорт и запуск.
+$('#defs').innerHTML=petDefs()+fxDefs();
 const sheet=$('#sheet');let onClose=null,sheetSave=null;
 function openSheet(html,save){sheetSave=save||null;sheet.innerHTML=`<form data-f="sheet">${html}</form>`;if(!sheet.open)sheet.showModal();sheet.scrollTop=0}
 sheet.addEventListener('close',()=>{document.body.append($('#toast'));onClose?.();onClose=null;sheet.replaceChildren()});
@@ -61,7 +62,9 @@ newCat(){openSheet(`<h2>Своя категория</h2>${inp('n','Назван�
 catLim(){const s=store.settings(),c=ui.cat;openSheet(`<h2>Лимит на месяц</h2><p>${outs()[c]}</p>${inp('n','Не больше',s.lim?.[c]||'','type="number" min="0" step="any" autofocus')}${foot()}`,f=>store.act('Лимит категории сохранён',[['settings',{...s,k:'settings',lim:{...s.lim,[c]:+F(f).n||0}}]]))},
 catDel(){const s=store.settings(),c=ui.cat;ui.cat='';store.act('Категория убрана, её записи теперь в «Другое»',[['settings',{...s,k:'settings',cats:(s.cats||[]).filter(x=>x.id!==c)}]])},
 agents(){ui.ag=false;render()},again(){ui.again=true;render()},wkMin(el){ui.wkMin=+el.dataset.v;render()},
-slideKey(el,e){if(e.detail===0)wkFinish(el)},
+slideKey(el,e){const b=el.parentElement;if(e.detail===0)slideOk(el,b,b.clientWidth-el.offsetWidth-8)},flip(){db.kick()},
+look(el){store.act('Тема: '+LOOKS[el.dataset.v],[['settings',{...store.settings(),k:'settings',look:el.dataset.v}]])},
+pic(){cropPic(chat.id)},picFile(){pickFile('image/*',loadPic,true)},picOff(){const id=chat.id;if(store.act('Вернулся нарисованный зверёк',[['pic-'+id,null]]))sheet.close()},
 cashDel(){const{k,i}=cur;setDay({spend:store.day(k).spend.filter((_,j)=>j!=i)},'Запись удалена',false,k);sheet.close()},
 budget(){const s=store.settings();openSheet(`<h2>Лимит и валюта</h2>${inp('b','Расходов в месяц не больше',s.budget||'','type="number" min="0" step="any"')}<label>Знак валюты<select name="c">${opts(CUR,s.cur)}</select></label>${foot()}`,f=>{const x=F(f);return store.act('Лимит сохранён',[['settings',{...s,k:'settings',budget:+x.b||0,cur:x.c}]])})},
 shiftMonth(el){const d=dt(ui.month+'-01');d.setMonth(d.getMonth()+ +el.dataset.v);ui.month=key(d).slice(0,7);render()},
@@ -141,14 +144,26 @@ function wkFinish(el){const n=nextWk(),d=today(),min=n?n.min:ui.wkMin||30,ch=[pa
   const at=el.getBoundingClientRect();if(!store.act(`Тренировка сделана: +${min} мин движения`,ch))return;ui.again=false;party(at);medalCheck()}
 let sl=null;
 document.addEventListener('pointerdown',e=>{const t=e.target.closest('.thumb');if(!t||e.button)return;const b=t.parentElement;sl={t,b,x:e.clientX,m:b.clientWidth-t.offsetWidth-8,d:0};b.classList.add('drag');t.setPointerCapture(e.pointerId)});
-document.addEventListener('pointermove',e=>{if(!sl)return;sl.d=Math.max(0,Math.min(sl.m,e.clientX-sl.x));sl.b.style.setProperty('--d',sl.d+'px')});
-for(const n of['pointerup','pointercancel'])document.addEventListener(n,()=>{if(!sl)return;const{t,b,d,m}=sl;sl=null;b.classList.remove('drag');if(n==='pointerup'&&d>m*.85&&t.isConnected)wkFinish(t);else b.style.setProperty('--d','0px')});
-function party(at){navigator.vibrate?.(35);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=at?.getBoundingClientRect?.()||at||{x:innerWidth/2,y:innerHeight/2,width:0},c=document.createElement('canvas'),g=c.getContext('2d'),q=Math.min(2,devicePixelRatio||1);c.id='party';c.width=innerWidth*q;c.height=innerHeight*q;document.body.append(c);g.scale(q,q);
-  const C=['#7ee68f','#ff7fb2','#a58bff','#ffd84d','#4fb8e8'],X=r.x+r.width/2,Y=Math.min(innerHeight-40,r.y),P=Array.from({length:130},(_,i)=>{const a=-Math.PI/2+(Math.random()-.5)*2.1,v=7+Math.random()*13;return{x:X,y:Y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,s:5+Math.random()*7,a:Math.random()*6,w:(Math.random()-.5)*.35,c:C[i%5],r:i%3}});
-  const t0=performance.now();let was=t0;(function f(t){const e=t-t0,k=Math.min(3,Math.max(0,(t-was)/16.7));was=t;if(e>2600)return c.remove();g.clearRect(0,0,innerWidth,innerHeight);g.globalAlpha=Math.min(1,(2600-e)/700);for(const p of P){p.vx*=.985**k;p.vy=p.vy*.985**k+.33*k;p.x+=p.vx*k;p.y+=p.vy*k;p.a+=p.w*k;g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=p.c;if(p.r){g.scale(1,Math.abs(Math.cos(p.a*2))*.8+.2);g.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66)}else{g.beginPath();g.arc(0,0,p.s/2.4,0,7);g.fill()}g.restore()}requestAnimationFrame(f)})(t0)}
+document.addEventListener('pointermove',e=>{if(!sl)return;sl.d=Math.max(0,Math.min(sl.m,e.clientX-sl.x));sl.b.style.setProperty('--d',sl.d+'px');sl.b.style.setProperty('--o',1-sl.d/sl.m*1.4);db.f=sl.d/sl.m});
+for(const n of['pointerup','pointercancel'])document.addEventListener(n,()=>{if(!sl)return;const{t,b,d,m}=sl;sl=null;b.classList.remove('drag');if(n==='pointerup'&&d>m*.85&&t.isConnected)slideOk(t,b,m);else{b.style.setProperty('--d','0px');b.style.setProperty('--o',1);db.a+=db.f*Math.PI*2;db.f=0}});
+function slideOk(t,b,m){if(b.classList.contains('ok'))return;b.style.setProperty('--d',m+'px');b.style.setProperty('--o',0);b.classList.add('ok');db.a+=db.f*Math.PI*2;db.to+=db.f?Math.PI*2:0;db.f=0;setTimeout(()=>wkFinish(t),still.matches?0:420)}
 document.addEventListener('click',e=>{if(e.target.closest('#nav a[href="#coaches"]')&&!chat.busy){ui.ag=false;if(ui.tab==='coaches')render()}});
 
-let had=null;function medalCheck(){const e=earned();if(had){const n=e.find(x=>!had.includes(x));if(n){const m=MEDALS.find(x=>n===x[0]+n.slice(-1)&&n.slice(0,-1)===x[0]);if(m)setTimeout(()=>toast(`Новая медаль: ${m[1]}, ${TIERS[+n.slice(-1)][0]}`),1600)}}had=e}
+let had=null;function medalCheck(){const e=earned();if(had){const n=e.find(x=>!had.includes(x));if(n){const m=MEDALS.find(x=>n===x[0]+n.slice(-1)&&n.slice(0,-1)===x[0]);if(m){const show=()=>$('#toast button')?setTimeout(show,1500):toast(`Новая медаль: ${m[1]}, ${TIERS[+n.slice(-1)][0]}`);setTimeout(show,1600)}}}had=e}
+
+// Своя картинка агента: кадр выбирается пальцем, хранится маленький квадрат в личных записях
+const crop={img:null,x:0,y:0,z:1,drag:null};
+function cropPic(id){openSheet(`<h2>Картинка для агента «${PETS[id][0]}»</h2><p class="soft">Выбери картинку, подвинь её и увеличь нужного персонажа. Она сохранится только в твоих записях.</p>${crop.img?'':btn('picFile','Выбрать картинку','','deep')}<canvas id="crop" width="320" height="320" ${crop.img?'':'hidden'} aria-label="Кадр картинки, двигай пальцем или мышью"></canvas><div id="cropc" class="col" style="gap:10px" ${crop.img?'':'hidden'}><label>Увеличение<input type="range" id="cz" min="0" max="100" step="1" value="${Math.log(crop.z)/Math.log(16)*100}"></label><label class="ck"><input type="checkbox" id="cb" checked>Убрать ровный фон</label>${btn('picFile','Другая картинка')}</div>${foot('Сохранить',picOf(id)&&'picOff')}`,()=>{if(!crop.img){toast('Сначала выбери картинку');return false}let u='';for(const n of[224,176,128]){const c=document.createElement('canvas');c.width=c.height=n;cropDraw(c);u=c.toDataURL('image/webp',.86);if(u.length<60000)break}return PIC.test(u)&&store.act(`${PETS[id][0]}: новая картинка`,[['pic-'+id,{k:'pic',src:u}]])});if(crop.img)cropShow()}
+async function loadPic(f){const i=new Image();i.src=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});await i.decode();Object.assign(crop,{img:i,x:.5,y:.5,z:1});cropPic(chat.id)}
+function cropDraw(c){const g=c.getContext('2d',{willReadFrequently:true}),n=c.width,i=crop.img,w=Math.min(i.width,i.height)/crop.z;g.clearRect(0,0,n,n);g.drawImage(i,crop.x*i.width-w/2,crop.y*i.height-w/2,w,w,0,0,n,n);if($('#cb')?.checked)cutBg(g,n)}
+const cropShow=()=>{const c=$('#crop');if(c&&crop.img)cropDraw(c)};
+// Фон считается ровным, если углы кадра одного цвета; заливаем от краёв внутрь
+function cutBg(g,n){const D=g.getImageData(0,0,n,n),p=D.data,at=i=>[p[i*4],p[i*4+1],p[i*4+2]],C=[0,n-1,n*n-n,n*n-1].map(at),d=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2]),B=C.find(a=>C.filter(b=>d(a,b)<36).length>2);if(!B)return;
+  const seen=new Uint8Array(n*n),q=[];for(let i=0;i<n;i++)q.push(i,n*n-n+i,i*n,i*n+n-1);while(q.length){const i=q.pop();if(seen[i])continue;const e=d(at(i),B);if(e>66)continue;seen[i]=1;p[i*4+3]=e<40?0:Math.round((e-40)/26*200);const x=i%n;if(x)q.push(i-1);if(x<n-1)q.push(i+1);if(i>=n)q.push(i-n);if(i<n*n-n)q.push(i+n)}g.putImageData(D,0,0)}
+document.addEventListener('input',e=>{if(e.target.id==='cz')crop.z=16**(e.target.value/100);if(['cz','cb'].includes(e.target.id))cropShow()});
+document.addEventListener('pointerdown',e=>{if(e.target.id==='crop'){crop.drag=[e.clientX,e.clientY,crop.x,crop.y];e.target.setPointerCapture(e.pointerId)}});
+document.addEventListener('pointermove',e=>{if(!crop.drag||!crop.img)return;const i=crop.img,k=Math.min(i.width,i.height)/crop.z/$('#crop').clientWidth,q=v=>Math.max(0,Math.min(1,v));crop.x=q(crop.drag[2]-(e.clientX-crop.drag[0])*k/i.width);crop.y=q(crop.drag[3]-(e.clientY-crop.drag[1])*k/i.height);cropShow()});
+for(const n of['pointerup','pointercancel'])document.addEventListener(n,()=>crop.drag=null);
 
 // Файлы
 function pickFile(accept,fn,raw){const i=document.createElement('input');i.type='file';i.accept=accept;i.onchange=async()=>{if(i.files[0])try{await fn(raw?i.files[0]:await i.files[0].text())}catch{toast('Не получилось прочитать файл')}};i.click()}

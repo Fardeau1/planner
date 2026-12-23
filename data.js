@@ -43,6 +43,7 @@ const NEWW=['agent','cal','goals','notes','train','week','medals','cycle'];
 const NAME=window.APP_NAME||'Мой планер';
 const OUT={food:'Продукты',cafe:'Рестораны и кафе',clothes:'Одежда и бутики',beauty:'Красота',home:'Дом и счета',transport:'Транспорт',health:'Здоровье',sport:'Спорт',fun:'Развлечения',travel:'Поездки',study:'Учёба',gifts:'Подарки',subs:'Подписки',other:'Другое'},INC={salary:'Зарплата',extra:'Подработка',gift:'Подарок',other:'Другое'};
 const CUR={'':'Без знака','kr':'kr','€':'€','$':'$','₴':'₴','₽':'₽','zł':'zł'};
+const LOOKS={dark:'Тёмная',light:'Светлая',auto:'Как на устройстве'};
 const SKINS={garden:'Спектр',sea:'Море',blue:'Синий',forest:'Лес',berry:'Ягода',graphite:'Графит'};
 const HUES=[['','Мята'],['n1','Песок'],['n2','Коралл'],['n3','Небо']];
 // Позы фигурки: голова, плечи, таз, колено и стопа (2), локоть и кисть (2)

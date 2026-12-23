@@ -27,7 +27,7 @@ const store={m:new Map(),ready:false,mode:'load',cols:null,dirty:new Set(),busy:
   act(label,changes,quiet){
     if(!this.ready){toast('Подожди секунду, данные ещё загружаются');return false}
     const before=changes.map(([id])=>[id,this.m.has(id)?clone(this.m.get(id)):null]);
-    this.write(changes);
+    if(!quiet)fxOn(before,changes);this.write(changes);
     if(!quiet){this.undo=before;toast(label,true)}
     return true},
   write(ch){for(const[id,d]of ch){d?this.m.set(id,clone(d)):this.m.delete(id);this.dirty.add(id);this.push(id)}changed()},

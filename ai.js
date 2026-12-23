@@ -94,4 +94,4 @@ async function say(text){text=text.trim();if(!text||chat.busy)return;const id=ch
     const msgs=[...(store.get(doc)?.msgs||[]),{r:'user',t:text.slice(0,4000)},{r:'assistant',t:(r.text||'Вот что предлагаю.').slice(0,8000)}].slice(-40);
     store.act('',[[doc,{k:'chat',msgs}]],true);if(id==='keeper'){ui.last=msgs.at(-1).t;ui.src=[]}chat.ask=''}
   catch(e){chat.error=e?.code==='rate_limited'?'Лимит запросов к ИИ на сейчас исчерпан. Попробуй позже.':e?.code==='not_granted'?'Доступ к ИИ не разрешён. Его можно дать, когда страница спросит снова.':chat.ctl.signal.aborted?'Остановлено.':'Не получилось получить ответ. Попробуй ещё раз.';if(e?.code==='not_granted')sample=null}
-  chat.busy=false;chat.text='';render()}
+  chat.busy=false;chat.text='';if(!chat.error)ui.said=Date.now();render()}
