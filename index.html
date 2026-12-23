@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Мой планер</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#0d1511">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="app.css">
+</head><body>
+<nav id="nav" aria-label="Разделы"></nav>
+<div id="page">
+  <div id="banner" role="status" hidden></div>
+  <main id="main"><p class="load">Открываю твой планер…</p></main>
+</div>
+<dialog id="sheet"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>window.APP_NAME="Мой планер";navigator.serviceWorker?.register("sw.js")</script>
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script src="ai.js"></script>
+<script src="views.js"></script>
+<script src="app.js"></script>
+</body></html>
