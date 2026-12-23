@@ -219,7 +219,7 @@ function putHealth(rows){const ch=rows.map(([d,x])=>{const o={};for(const t in x
 function importCsv(t){const L=t.trim().split(/\r?\n/).map(l=>l.split(/[;,\t]/).map(x=>x.trim().replace(/^"|"$/g,''))),H=L.shift().map(x=>x.toLowerCase()),c=n=>H.findIndex(h=>n.test(h)),C={date:c(/^(дата|date|day)/),steps:c(/шаг|step/),sleep:c(/сон|sleep/),water:c(/вод|water/),move:c(/движ|актив|active|exercise/)};if(C.date<0)throw 0;
   putHealth(L.filter(r=>isDate(r[C.date])).map(r=>[r[C.date],Object.fromEntries(['steps','sleep','water','move'].filter(k=>C[k]>=0&&num(r[C[k]])>0).map(k=>[k,num(r[C[k]])]))]))}
 
-Object.assign(A,FA);
+Object.assign(A,FA,HA);
 // События страницы
 const go=t=>{if(location.hash!=='#'+t)location.hash=t;ui.tab=t};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(f){if(b.type==='checkbox'&&!store.ready)e.preventDefault();f(b,e)}});
@@ -257,6 +257,11 @@ document.addEventListener('pointerdown',e=>{if(e.target.id==='gy')gy.drag=[e.cli
 document.addEventListener('pointermove',e=>{if(gy.drag){gy.y=gy.drag[3]+(e.clientX-gy.drag[0])*.012;gy.x=Math.max(-1.2,Math.min(1.2,gy.drag[2]+(e.clientY-gy.drag[1])*.01))}});
 for(const n of['pointerup','pointercancel'])document.addEventListener(n,()=>gy.drag=null);
 
+// Часы в шапке: стрелки и цифры обновляются ровно на смене секунды
+function clock(){const n=new Date(),s=n.getSeconds(),m=n.getMinutes()+s/60,h=n.getHours()%12+m/60,put=(i,t)=>{const e=$(i);if(e.textContent!==t)e.textContent=t};
+  for(const[i,d]of[['h',h*30],['m',m*6],['s',s*6]])$('#ck-'+i).setAttribute('transform',`rotate(${d.toFixed(1)} 20 20)`);
+  put('#ck-t',p2(n.getHours())+':'+p2(n.getMinutes()));put('#ck-d',nice(key(n),{weekday:'long',day:'numeric',month:'long'}));setTimeout(clock,1005-n.getMilliseconds())}
+clock();
 const rung=new Set();let dayNow=key();
 setInterval(()=>{if(ui.focusEnd){tickFocus();if(Date.now()>=ui.focusEnd){ui.focusEnd=0;beep();setDay({focus:(today().focus||0)+ui.focusLen},`Фокус: +${ui.focusLen} мин`);medalCheck()}}},500);
 setInterval(()=>{const n=Date.now();for(const o of[0,1])for(const e of itemsOn(add(key(),o))){if(e.remind===''||e.remind==null||!e.time||e.done?.[add(key(),o)])continue;const k=add(key(),o),[h,m]=e.time.split(':'),d=dt(k);d.setHours(h,m);const at=d-e.remind*6e4,id=e.id+k;if(n>=at&&n-at<6e4*2&&!rung.has(id)){rung.add(id);beep();toast(`${e.time} ${e.title}`)}}
