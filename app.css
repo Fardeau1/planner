@@ -266,19 +266,42 @@ input[type=range]{appearance:none;-webkit-appearance:none;height:34px;min-height
 .nrow .g{flex:1}
 
 /* компаньоны разделов */
-.pet.cmp{width:calc(var(--ph,100px)*var(--r))}.cmp>img{display:block;width:100%;height:100%;filter:drop-shadow(0 4px 5px #0000003a);transform-origin:50% 100%}
+.pet.cmp{width:calc(var(--ph,100px)*var(--r))}
 .face .cmp{--ph:70px}.face .cmp.lie{--ph:58px}.wh .face:has(.cmp){width:auto;height:auto;min-width:0;margin:-14px 0 -8px}:is([data-z=l],[data-z=x]) .face .cmp{--ph:84px}:is([data-z=l],[data-z=x]) .face .cmp.lie{--ph:76px}[data-z=s] .face .cmp{--ph:50px}[data-z=s] .face .cmp.lie{--ph:36px}
 .pan>.in>.row>.cmp{--ph:58px;margin:-8px 0 -4px}.pan>.in>.row>.cmp.lie{--ph:54px}
 .hd>.cmp{--ph:96px;margin:-6px 4px -4px 0}.hd>.cmp.lie{--ph:84px}.hsay .cmp,.eve .cmp{--ph:84px}
 .zz{position:absolute;left:18%;top:-4px;font:700 15px Onest,sans-serif;font-style:normal;color:var(--ink);opacity:0}.zz:nth-of-type(2){font-size:19px}.zz:nth-of-type(3){font-size:12px}
-@media(prefers-reduced-motion:no-preference){.cmp>img{animation:puff 3.6s ease-in-out infinite}.lie>img{animation-duration:4.6s}.fx .cmp>img,.cmp.joy>img{animation:hop .62s cubic-bezier(.3,.6,.4,1) 3 var(--el,0s)}.zz{animation:zz 4.2s ease-out infinite}.zz:nth-of-type(2){animation-delay:1.4s}.zz:nth-of-type(3){animation-delay:2.8s}}
+@media(prefers-reduced-motion:no-preference){.zz{animation:zz 4.2s ease-out infinite}.zz:nth-of-type(2){animation-delay:1.4s}.zz:nth-of-type(3){animation-delay:2.8s}}
 @keyframes puff{50%{transform:scale(1.018,.972)}}@keyframes zz{0%{opacity:0;transform:none}20%{opacity:.8}100%{opacity:0;transform:translate(16px,-26px) rotate(14deg)}}
 /* напутствие на день */
 .hope{position:relative;max-width:1168px;margin:18px auto 0;width:calc(100% - 2*clamp(16px,3vw,36px));padding:22px 28px;display:flex;align-items:center;gap:26px;border-radius:30px;overflow:hidden;isolation:isolate;color:#2b1650;background:linear-gradient(110deg,#ffe08a,#ffb3cf 52%,#c9b0ff);box-shadow:0 18px 50px #00000030}
 .hope .cmp{--ph:168px}.hope .bub2{flex:1;min-width:0;display:grid;gap:10px;justify-items:start}.hope h2{font-size:clamp(22px,2.6vw,32px)}.hope p{font-size:18px;line-height:1.5;max-width:60ch}
 .ray{position:absolute;z-index:-1;left:112px;top:50%;width:760px;height:760px;margin:-380px;background:repeating-conic-gradient(#ffffff66 0 9deg,#ffffff00 9deg 24deg);mask:radial-gradient(#000 12%,#0000 62%);-webkit-mask:radial-gradient(#000 12%,#0000 62%)}
 .hopeb{width:auto!important;height:auto!important;margin:0!important}.hopeb .cmp{--ph:112px}
-@media(prefers-reduced-motion:no-preference){.ray{animation:turn 70s linear infinite}.hope .cmp>img{animation:hop .8s cubic-bezier(.3,.6,.4,1) 2,puff 3.6s ease-in-out 1.6s infinite}.hope .bub2>*{animation:rise .6s ease-out both}.hope .bub2 p{animation-delay:.25s}.hope .bub2 button{animation-delay:.5s}}
+@media(prefers-reduced-motion:no-preference){.ray{animation:turn 70s linear infinite}.hope .bub2>*{animation:rise .6s ease-out both}.hope .bub2 p{animation-delay:.25s}.hope .bub2 button{animation-delay:.5s}}
 @keyframes turn{to{transform:rotate(1turn)}}@keyframes rise{from{opacity:0;transform:translateY(12px)}}
 @media(max-width:700px){.hope{flex-direction:column;align-items:stretch;text-align:left;padding:18px;gap:10px}.hope .cmp{--ph:128px;align-self:center}.ray{left:50%;top:80px}.hope p{font-size:17px}.hopeb .cmp{--ph:84px}.hd>.cmp{--ph:72px}.hd>.cmp.lie{--ph:60px}}
 @media(max-width:270px){.hope{padding:10px;border-radius:18px}.hope .cmp{--ph:64px}.hope h2{font-size:15px}.hope p{font-size:13px}.hd>.cmp,.hd>.cmp.lie{--ph:34px}.face .cmp,.face .cmp.lie{--ph:32px!important}.hopeb .cmp{--ph:48px}.pan>.in>.row>.cmp{display:none}}
+
+/* Живые компаньоны: лицо поверх тела, слёзы, моргание, облачко */
+.cmp>.bob{position:absolute;inset:0;display:block;transform-origin:50% 100%}.cmp .bob>img{display:block;width:100%;height:100%;filter:drop-shadow(0 4px 5px #0000003a)}.cmp .fc{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ey{transform-box:fill-box;transform-origin:center}.cmp:not([data-e=sleepy]):not(.c-sleep) .zz{display:none}
+.cmp[data-e=cry] .bob>img,.cmp[data-e=sad] .bob>img{filter:saturate(.72) brightness(.95) drop-shadow(0 4px 5px #0000003a)}
+.wh .face .cmp.lie,.pan>.in>.row>.cmp.lie{--ph:min(66px,calc(112px/var(--r)))}.pan:not([data-w=plan])>.in>.row>.cmp.lie{--ph:min(50px,calc(70px/var(--r)))}:is([data-z=l],[data-z=x]) .wh .face .cmp.lie{--ph:min(84px,calc(170px/var(--r)))}[data-z=s] .wh .face .cmp.lie{--ph:min(50px,calc(84px/var(--r)))}
+.board>[data-w]>.in{container-type:inline-size}@container (max-width:290px){.wh .face .cmp.lie{--ph:min(60px,calc(96px/var(--r)))}}@container (max-width:262px){.wh>.px{display:none}.wh .face .cmp.lie{--ph:min(56px,calc(88px/var(--r)))}}
+[data-z=s] .wh>.px{display:block}
+.cr>.cmp{--ph:62px;margin:-8px 0 -4px}.cr>.cmp.lie{--ph:min(60px,calc(116px/var(--r)))}
+.ht{display:grid;gap:4px;justify-items:start;min-width:0}
+.cl{position:relative;justify-self:end;width:fit-content;max-width:100%;margin:4px 34px 2px auto;padding:6px 13px;border-radius:16px;background:#fff;color:#33244d;font-size:14px;line-height:1.25;font-weight:600;box-shadow:0 5px 14px #0000002e;overflow-wrap:anywhere}
+.cl[hidden]{display:none}.cl::before,.cl::after{content:"";position:absolute;border-radius:50%;background:#fff}
+.cl::before{width:11px;height:11px;top:-7px;right:16px}.cl::after{width:6px;height:6px;top:-14px;right:11px}
+.cl.left{justify-self:start;margin:4px auto 2px 34px}.cl.left::before{right:auto;left:16px}.cl.left::after{right:auto;left:11px}
+.cl.side{margin:0 0 0 8px;font-size:15px}.cl.side::before{top:auto;bottom:5px;right:auto;left:-7px}.cl.side::after{top:auto;bottom:0;right:auto;left:-14px}
+[data-z=s] .cl{margin:0 10px 0 auto;font-size:13px;padding:5px 10px}
+@media(prefers-reduced-motion:no-preference){.cmp>.bob{animation:puff 3.6s ease-in-out infinite}.lie>.bob{animation-duration:4.6s}.fx .cmp>.bob,.cmp.joy>.bob{animation:hop .62s cubic-bezier(.3,.6,.4,1) 3 var(--el,0s)}.hope .cmp>.bob{animation:hop .8s cubic-bezier(.3,.6,.4,1) 2,puff 3.6s ease-in-out 1.6s infinite}
+.cmp[data-e=cry]>.bob{animation:sob 1.5s ease-in-out infinite}.tear{animation:tear 1.7s ease-in infinite}.t2{animation-delay:.8s}.ey{animation:wink 5.2s infinite}.lie .ey{animation-duration:6.7s}.cl{animation:float 3.4s ease-in-out infinite}}
+@keyframes sob{0%,60%,100%{transform:none}70%,90%{transform:translateY(2%) scale(1.012,.975)}80%{transform:translateY(-1%)}}
+@keyframes tear{0%{translate:0 0;opacity:0}15%{opacity:1}80%{opacity:1}100%{translate:0 var(--d);opacity:0}}
+@keyframes wink{0%,94%,100%{scale:1 1}97%{scale:1 .1}}@keyframes float{50%{translate:0 -3px}}
+@media(max-width:270px){.cl,.cl.left,.cl.side,[data-z=s] .cl{font-size:11px;padding:3px 7px;margin:2px 0;max-width:100%}.cl::before,.cl::after{display:none}.cr>.cmp,.cr>.cmp.lie{--ph:32px}.pan>.in>.row>.cmp{display:none!important}.wh .face .cmp,.wh .face .cmp.lie{--ph:min(32px,calc(50px/var(--r)))!important}}
+.pan.eve{display:flex;flex-direction:row}

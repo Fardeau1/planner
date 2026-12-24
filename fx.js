@@ -46,7 +46,7 @@ function fxOn(before,changes){const w=new Set(),cnt=o=>Object.values(o||{}).filt
     else if(b.k==='goal'){if((b.done&&!a.done)||(b.steps||[]).filter(x=>x.d).length>(a.steps||[]).filter(x=>x.d).length||!a.k)w.add('goals')}
     else if(b.k==='challenge'||b.k==='habit'){if(cnt(b.done)>cnt(a.done)||!a.k)w.add('habits')}else if(b.k==='note')w.add('notes')});
   if(changes.some(([,b])=>b?.k==='day')&&changes.every(([,b])=>b?.k==='day')&&!w.has('water')&&changes.some(([id,b],i)=>(b?.water||0)<(before[i][1]?.water||0)))aq.tilt=1;
-  if(!w.size||changes.length>30)return;fxs={w,t:performance.now()};if(w.has('water'))aq.pour=34;if(w.has('train'))db.kick(2)}
+  if(!w.size||changes.length>30)return;for(const x of w)cheer[x]=Date.now();fxs={w,t:performance.now()};if(w.has('water'))aq.pour=34;if(w.has('train'))db.kick(2)}
 function fxShow(){if(!fxs)return;const el=performance.now()-fxs.t;if(el>1900){fxs=null;return}const once=!fxs.b;fxs.b=1;
   const hit=[];for(const w of fxs.w)document.querySelectorAll('.w-'+w).forEach(n=>hit.push([n,w]));const ah=document.querySelector('.ahead');if(ah&&[...fxs.w].some(w=>WA[w]===chat.id))hit.push([ah]);
   for(const[n]of hit){n.classList.add('fx');n.style.setProperty('--el',-el+'ms');setTimeout(()=>n.classList.remove('fx'),1900-el)}

@@ -32,7 +32,8 @@ const store={m:new Map(),own:null,sc:null,ready:false,mode:'load',cols:null,dirt
     if(!quiet){this.undo={ch:before,sc:this.sc};toast(label,true)}
     return true},
   // у новой траты свой номер: две одинаковые покупки не сольются в одну
-  mark(ch){for(const[id,d]of ch)if(d?.k==='day'&&d.spend?.some(x=>!x.u)){const old=new Set((this.m.get(id)?.spend||[]).map(x=>JSON.stringify(x)));for(const x of d.spend)if(!x.u&&!old.has(JSON.stringify(x)))x.u=newId()}},
+  // и время последнего глотка воды, чтобы компаньон знал, когда напомнить
+  mark(ch){for(const[id,d]of ch){if(d?.k==='day'&&d.date===key()&&(+d.water||0)>(+this.m.get(id)?.water||0))d.wt=Date.now()}for(const[id,d]of ch)if(d?.k==='day'&&d.spend?.some(x=>!x.u)){const old=new Set((this.m.get(id)?.spend||[]).map(x=>JSON.stringify(x)));for(const x of d.spend)if(!x.u&&!old.has(JSON.stringify(x)))x.u=newId()}},
   // много правок подряд сохраняем на устройстве один раз
   free(){this.hold=false;if(this.held){this.held=false;this.push('')}},
   write(ch,sc=this.sc){this.mark(ch);if(sc){sc.put(ch);this.m=this.sc?this.sc.view():this.own}else{for(const[id,d]of ch){d?this.own.set(id,clone(d)):this.own.delete(id);this.push(id)}if(typeof cloud!=='undefined')cloud.touch(ch)}changed()},
