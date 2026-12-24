@@ -105,4 +105,4 @@ cNo(el){cDo(()=>cloud.quit(el.dataset.id))},cLeave(el){cDo(()=>cloud.quit(el.dat
 cloud.quit=async id=>{delete cloud.ok[id];await cloud.fb.updateDoc(cloud.fb.doc(cloud.fb.db,'shares',id),{emails:cloud.fb.arrayRemove(cloud.user.email)})};
 const cloudHtml=()=>window.FBCFG?`<section class="pan"><h2>Общий доступ</h2><p class="soft">Открой одну категорию близкому человеку по почте или прими приглашение.</p>${btn('people',cloud.ask.length?`Приглашений: ${cloud.ask.length}`:'Общий доступ','','deep')}</section>`:'';
 // Кто уже входил, у того общие записи подключаются сразу
-{const w=setInterval(()=>{if(!store.ready)return;clearInterval(w);let has=false;try{has=!!localStorage.getItem('mayak-cloud-in')}catch{}if(has)cloud.boot()},300);const j=cloud.join;cloud.join=()=>{localStorage.setItem('mayak-cloud-in','1');return j()}}
+{const w=setInterval(()=>{if(!store.ready)return;clearInterval(w);if(window.FBCFG&&(SHARE[ui.tab]||ui.tab==='options'))render();let has=false;try{has=!!localStorage.getItem('mayak-cloud-in')}catch{}if(has)cloud.boot()},300);const j=cloud.join;cloud.join=()=>{localStorage.setItem('mayak-cloud-in','1');return j()}}
