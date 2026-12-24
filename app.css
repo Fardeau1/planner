@@ -264,3 +264,21 @@ input[type=range]{appearance:none;-webkit-appearance:none;height:34px;min-height
 .ml{display:flex!important;color:inherit;text-decoration:none;min-height:64px;font-weight:600}.nsort{display:grid;gap:8px;max-width:620px}.nrow{display:flex!important;align-items:center;gap:12px;padding:8px 10px!important;border-radius:16px!important}.nrow.lift{background:light-dark(#fff,#1b2130)}.grip{width:44px;height:44px;flex:none;cursor:grab;touch-action:none;background:radial-gradient(circle,var(--soft) 1.8px,transparent 2.3px) center/9px 9px content-box;padding:9px 13px;box-sizing:border-box}
 @media(max-width:270px){.nrow{gap:4px}.grip{display:none}}
 .nrow .g{flex:1}
+
+/* компаньоны разделов */
+.pet.cmp{width:calc(var(--ph,100px)*var(--r))}.cmp>img{display:block;width:100%;height:100%;filter:drop-shadow(0 4px 5px #0000003a);transform-origin:50% 100%}
+.face .cmp{--ph:70px}.face .cmp.lie{--ph:58px}.wh .face:has(.cmp){width:auto;height:auto;min-width:0;margin:-14px 0 -8px}:is([data-z=l],[data-z=x]) .face .cmp{--ph:84px}:is([data-z=l],[data-z=x]) .face .cmp.lie{--ph:76px}[data-z=s] .face .cmp{--ph:50px}[data-z=s] .face .cmp.lie{--ph:36px}
+.pan>.in>.row>.cmp{--ph:58px;margin:-8px 0 -4px}.pan>.in>.row>.cmp.lie{--ph:54px}
+.hd>.cmp{--ph:96px;margin:-6px 4px -4px 0}.hd>.cmp.lie{--ph:84px}.hsay .cmp,.eve .cmp{--ph:84px}
+.zz{position:absolute;left:18%;top:-4px;font:700 15px Onest,sans-serif;font-style:normal;color:var(--ink);opacity:0}.zz:nth-of-type(2){font-size:19px}.zz:nth-of-type(3){font-size:12px}
+@media(prefers-reduced-motion:no-preference){.cmp>img{animation:puff 3.6s ease-in-out infinite}.lie>img{animation-duration:4.6s}.fx .cmp>img,.cmp.joy>img{animation:hop .62s cubic-bezier(.3,.6,.4,1) 3 var(--el,0s)}.zz{animation:zz 4.2s ease-out infinite}.zz:nth-of-type(2){animation-delay:1.4s}.zz:nth-of-type(3){animation-delay:2.8s}}
+@keyframes puff{50%{transform:scale(1.018,.972)}}@keyframes zz{0%{opacity:0;transform:none}20%{opacity:.8}100%{opacity:0;transform:translate(16px,-26px) rotate(14deg)}}
+/* напутствие на день */
+.hope{position:relative;max-width:1168px;margin:18px auto 0;width:calc(100% - 2*clamp(16px,3vw,36px));padding:22px 28px;display:flex;align-items:center;gap:26px;border-radius:30px;overflow:hidden;isolation:isolate;color:#2b1650;background:linear-gradient(110deg,#ffe08a,#ffb3cf 52%,#c9b0ff);box-shadow:0 18px 50px #00000030}
+.hope .cmp{--ph:168px}.hope .bub2{flex:1;min-width:0;display:grid;gap:10px;justify-items:start}.hope h2{font-size:clamp(22px,2.6vw,32px)}.hope p{font-size:18px;line-height:1.5;max-width:60ch}
+.ray{position:absolute;z-index:-1;left:112px;top:50%;width:760px;height:760px;margin:-380px;background:repeating-conic-gradient(#ffffff66 0 9deg,#ffffff00 9deg 24deg);mask:radial-gradient(#000 12%,#0000 62%);-webkit-mask:radial-gradient(#000 12%,#0000 62%)}
+.hopeb{width:auto!important;height:auto!important;margin:0!important}.hopeb .cmp{--ph:112px}
+@media(prefers-reduced-motion:no-preference){.ray{animation:turn 70s linear infinite}.hope .cmp>img{animation:hop .8s cubic-bezier(.3,.6,.4,1) 2,puff 3.6s ease-in-out 1.6s infinite}.hope .bub2>*{animation:rise .6s ease-out both}.hope .bub2 p{animation-delay:.25s}.hope .bub2 button{animation-delay:.5s}}
+@keyframes turn{to{transform:rotate(1turn)}}@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@media(max-width:700px){.hope{flex-direction:column;align-items:stretch;text-align:left;padding:18px;gap:10px}.hope .cmp{--ph:128px;align-self:center}.ray{left:50%;top:80px}.hope p{font-size:17px}.hopeb .cmp{--ph:84px}.hd>.cmp{--ph:72px}.hd>.cmp.lie{--ph:60px}}
+@media(max-width:270px){.hope{padding:10px;border-radius:18px}.hope .cmp{--ph:64px}.hope h2{font-size:15px}.hope p{font-size:13px}.hd>.cmp,.hd>.cmp.lie{--ph:34px}.face .cmp,.face .cmp.lie{--ph:32px!important}.hopeb .cmp{--ph:48px}.pan>.in>.row>.cmp{display:none}}

@@ -71,7 +71,7 @@ shiftMonth(el){const d=dt(ui.month+'-01');d.setMonth(d.getMonth()+ +el.dataset.v
 calOn(el){syncCal(el.dataset.v)},calSync(){syncCal(store.settings().cal)},
 calOff(){store.act('Календарь отключён',[['settings',{...store.settings(),k:'settings',cal:''}],...store.all('event').filter(e=>e.ext).map(e=>[e.id,null])])},
 pickHealth(){pickFile('.zip,.xml',importHealth,true)},pickCsv(){pickFile('.csv,text/csv',importCsv)},
-async install(){await installer?.prompt();installer=null;render()},
+async install(){const e=installer;installer=null;if(sheet.open)sheet.close();await e?.prompt();render()},
 focusLen(el){ui.focusLen=+el.dataset.v;render()},
 focusGo(){ui.focusEnd=Date.now()+ui.focusLen*6e4;beep(0);render()},
 focusStop(){const m=Math.floor(ui.focusLen-(ui.focusEnd-Date.now())/6e4);ui.focusEnd=0;if(m>0)setDay({focus:(today().focus||0)+m},`Фокус: +${m} мин`);else render()},
@@ -99,6 +99,8 @@ chTick(el){const c=clone(store.get(el.dataset.id)),k=key();c.done={...c.done};c.
 chTalk(el){const c=store.get(el.dataset.id);ui.ag=true;go('coaches');chat.id='keeper';render();if($('#ci'))$('#ci').value=`Челлендж «${c.title}», отмечено дней: ${Object.keys(c.done||{}).length} из ${c.days}. Сегодня `;$('#ci')?.focus()},
 chDel(el){store.act('Челлендж удалён',[[el.dataset.id,null]])},
 // помощники
+hope(){ui.hope=true;render()},
+hopeOk(){const s=store.get('settings');ui.hope=false;if(s&&s.hi!==key())store.write([['settings',{...s,hi:key()}]]);render()},
 coach(el){if(chat.busy)return toast('Дождись ответа или нажми «Стоп»');Object.assign(chat,{id:el.dataset.v,pending:null,error:'',ask:''});ui.ag=true;go('coaches');render();scrollTo(0,0)},
 coachAsk(el){if(chat.busy)return;Object.assign(chat,{id:el.dataset.v,pending:null});ui.ag=true;go('coaches');render();say(el.dataset.t)},
 chatStop(){chat.ctl?.abort()},chatClear(){store.act('Разговор очищен',[['chat-'+chat.id,null]])},
@@ -270,7 +272,8 @@ setInterval(()=>{const n=Date.now();for(const o of[0,1])for(const e of itemsOn(a
 (async()=>{const h=window.claude?.hot;const start=d=>{if(d?.quick)ui.quick=d.quick;if(d?.focusEnd)Object.assign(ui,{focusEnd:d.focusEnd,focusLen:d.focusLen});route()};
   h?.snapshot?.(()=>({quick:ui.quick,focusEnd:ui.focusEnd,focusLen:ui.focusLen}));h?.ready?h.ready(start):start(h?.data);
   const use=n=>window.claude?.use?claude.use(n).catch(()=>null):Promise.resolve(null);
-  addEventListener('beforeinstallprompt',e=>{e.preventDefault();installer=e;if(ui.tab==='options')changed()});
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();installer=e;changed();if(INST.has('install')&&store.get('settings')&&!sheet.open)openSheet(`<h2>Установить планер</h2><p>Планер откроется в своём окне, с чётким значком на панели задач. Записи останутся на месте.</p><div class="row end">${btn('close','Не сейчас','','txt')}${btn('install','Установить','','go')}</div>`)});
+  addEventListener('appinstalled',()=>{installer=null;toast('Планер установлен');changed()});
   use('mcp').then(m=>{mcp=m;changed();const w=setInterval(()=>{if(!store.ready)return;clearInterval(w);const s=store.settings();if(m&&s.cal&&Date.now()-(s.calAt||0)>18e5)syncCal(s.cal,true)},500)});
   use('sample').then(s=>{sample=s;changed()});use('downloads').then(d=>downloads=d);
   use('dictation').then(d=>{if(!d)return;dict={d,on:false,base:''};const put=t=>{ui.quick=(dict.base+' '+t).trim();const q=$('#quick');if(q)q.value=ui.quick};d.onPartial(({text})=>put(text));d.onFinal(({text})=>{put(text);dict.base=ui.quick});d.onState(({state})=>{dict.on=state!=='idle';$('#mic')?.classList.toggle('go',dict.on)});changed()});

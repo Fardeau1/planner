@@ -107,4 +107,4 @@ ch:()=>[store.all('challenge').filter(c=>Object.keys(c.done||{}).length<c.days).
 free:()=>[store.all('event').filter(e=>!e.date&&!e.done?.any).length,'дел ждут',null,btn('new','Добавить')],
 diary:d=>[d.journal?'Есть':'Пусто','запись за сегодня',null,btn('diarySheet',d.journal?'Дописать':'Записать')]};
 function mini(w,d,s){const[v,t,p,b]=MINI[w](d,s),[i,a]=MP[w]||[w,WA[w]];
-  return`<div class="wh">${prop(i)}${btn('coach',pet(a),`data-v="${a}" aria-label="Спросить агента ${PETS[a][0]}"`,'face')}</div><h2>${wName(w)}</h2><p><span class="big">${v}</span><small class="soft">${t}</small></p>${p==null?'':bar(p,100)}<div class="ma">${b}</div>`}
+  return`<div class="wh">${prop(i)}${btn('coach',comp({plan:'cal'}[w]||w),`data-v="${a}" aria-label="Спросить агента ${PETS[a][0]}"`,'face')}</div><h2>${wName(w)}</h2><p><span class="big">${v}</span><small class="soft">${t}</small></p>${p==null?'':bar(p,100)}<div class="ma">${b}</div>`}
