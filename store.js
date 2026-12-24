@@ -31,11 +31,15 @@ const store={m:new Map(),own:null,sc:null,ready:false,mode:'load',cols:null,dirt
     if(!quiet)fxOn(before,changes);this.write(changes);
     if(!quiet){this.undo={ch:before,sc:this.sc};toast(label,true)}
     return true},
-  write(ch,sc=this.sc){if(sc){sc.put(ch);this.m=this.sc?this.sc.view():this.own}else{for(const[id,d]of ch){d?this.own.set(id,clone(d)):this.own.delete(id);this.push(id)}if(typeof cloud!=='undefined')cloud.touch(ch)}changed()},
+  // у новой траты свой номер: две одинаковые покупки не сольются в одну
+  mark(ch){for(const[id,d]of ch)if(d?.k==='day'&&d.spend?.some(x=>!x.u)){const old=new Set((this.m.get(id)?.spend||[]).map(x=>JSON.stringify(x)));for(const x of d.spend)if(!x.u&&!old.has(JSON.stringify(x)))x.u=newId()}},
+  // много правок подряд сохраняем на устройстве один раз
+  free(){this.hold=false;if(this.held){this.held=false;this.push('')}},
+  write(ch,sc=this.sc){this.mark(ch);if(sc){sc.put(ch);this.m=this.sc?this.sc.view():this.own}else{for(const[id,d]of ch){d?this.own.set(id,clone(d)):this.own.delete(id);this.push(id)}if(typeof cloud!=='undefined')cloud.touch(ch)}changed()},
   back(){const u=this.undo;this.undo=null;if(u){this.write(u.ch,u.sc);toast('Вернул как было')}},
   ref(id){return(id.startsWith('d-')?this.cols.days:this.cols.items).doc(id)},
   async push(id){this.dirty.add(id);
-    if(this.mode==='local'){this.dirty.delete(id);try{localStorage.setItem(LS,JSON.stringify([...this.own]))}catch{toast('Браузер не даёт сохранить данные')}return}
+    if(this.mode==='local'){this.dirty.delete(id);if(this.hold){this.held=true;return}try{localStorage.setItem(LS,JSON.stringify([...this.own]));this.full=false}catch{this.full=true;toast('Браузер не даёт сохранить данные')}return}
     if(this.busy.has(id))return;this.busy.add(id);let tries=0;
     while(this.dirty.has(id)){this.dirty.delete(id);const d=this.own.get(id);
       try{await(d?this.ref(id).set(clone(d)):this.ref(id).delete())}
@@ -44,7 +48,9 @@ const store={m:new Map(),own:null,sc:null,ready:false,mode:'load',cols:null,dirt
     this.busy.delete(id)},
   async open(){
     const local=msg=>{try{this.m=this.own=new Map(JSON.parse(localStorage.getItem(LS)||'[]'))}catch{}this.mode='local';this.ready=true;banner(msg);changed()};
-    if(!window.claude?.use){navigator.storage?.persist?.().catch(()=>{});return local('')};
+    if(!window.claude?.use){navigator.storage?.persist?.().catch(()=>{});
+      // планер открыт ещё в одном окне: подхватываем его правки, чтобы не затереть
+      addEventListener('storage',e=>{if(e.key!==LS||!e.newValue)return;try{const n=JSON.parse(e.newValue);this.own.clear();for(const[a,b]of n)this.own.set(a,b);changed()}catch{}});return local('')};
     const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
     const uid=await user?.id();
     if(!db||!uid)return local('Общее хранилище недоступно: записи останутся только в этом браузере. Проверь, что вход в Claude выполнен.');
