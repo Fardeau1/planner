@@ -330,4 +330,5 @@ input[type=range]{appearance:none;-webkit-appearance:none;height:34px;min-height
 @media(max-width:270px){.cpic{display:none}.skins{grid-template-columns:1fr}.sw{font-size:13px}}
 .home:not(.arr) .board>[data-w]{cursor:pointer}.board>[data-w=focus]{cursor:auto}.cmp,.face{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .sw .g{flex:1;min-width:0}.navsw{max-width:420px}
-.mic.go{animation:hear 1.4s ease-in-out infinite}@keyframes hear{50%{box-shadow:0 0 0 9px color-mix(in srgb,var(--accbg) 30%,transparent)}}@media(prefers-reduced-motion:reduce){.mic.go{animation:none}}.saybox input{flex:1 1 200px}
+.mic{position:relative;isolation:isolate;transition:color .6s ease}.mic::before,.mic::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--accbg);opacity:0;z-index:-1;transition:opacity .7s ease;pointer-events:none}.mic::after{inset:-7px;border-radius:22px;filter:blur(7px);z-index:-2}
+.mic.on{color:#fff}.mic.on::before{opacity:1}.mic.on::after{opacity:.38;animation:hear 4s ease-in-out var(--mt,0s) infinite}@keyframes hear{0%,100%{transform:scale(.95)}50%{transform:scale(1.07)}}@media(prefers-reduced-motion:reduce){.mic.on::after{animation:none}}.saybox input{flex:1 1 200px}
