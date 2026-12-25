@@ -1,5 +1,6 @@
 // Порядок разделов: перетаскивание в меню слева и в списке «Ещё», на телефоне первые четыре стоят внизу
-function tabsNow(){const s=store.own?.get('settings')?.nav,all=TABS.map(t=>t[0]);if(!Array.isArray(s))return TABS;const r=[...new Set(s)].filter(k=>all.includes(k));all.forEach((k,i)=>{if(!r.includes(k))r.splice(i?r.indexOf(all[i-1])+1:0,0,k)});return r.map(k=>TABS.find(t=>t[0]===k))}
+const tabsNow=()=>{const off=store.own?.get('settings')?.off||[];return tabsAll().filter(t=>!off.includes(t[0]))};
+function tabsAll(){const s=store.own?.get('settings')?.nav,all=TABS.map(t=>t[0]);if(!Array.isArray(s))return TABS;const r=[...new Set(s)].filter(k=>all.includes(k));all.forEach((k,i)=>{if(!r.includes(k))r.splice(i?r.indexOf(all[i-1])+1:0,0,k)});return r.map(k=>TABS.find(t=>t[0]===k))}
 // Меню всегда своё, даже когда открыта чужая общая категория
 function saveNav(order,label){const was=store.own.get('settings'),s={...(was||store.settings()),k:'settings'};if(order)s.nav=order;else delete s.nav;store.undo={ch:[['settings',was?clone(was):null]],sc:null};store.write([['settings',s]],null);toast(label,true)}
 const nv={on:null,wait:null,late:false},navRows=n=>[...n.parentElement.querySelectorAll('[data-nk]')];

@@ -1,5 +1,5 @@
 // ИИ: разбор быстрых записей и чат с агентами.
-let sample=null,dict=null,downloads=null;
+let sample=null,downloads=null;
 const FORMAT=()=>`Каждый элемент items: {"type":...} и поля по типу:
 task|event: title, date "YYYY-MM-DD" или null, time "HH:MM" или null, end, cat (${Object.keys(CATS).join('|')}), repeat (${Object.keys(REP).join('|')}), remind (минут до начала). День рождения: event, repeat yearly, cat people.
 note: title, body, list [строки]; buy: list [покупки]; goal: title, why, due, steps [строки]; challenge: title, days (5..31); habit: title.

@@ -99,13 +99,12 @@ chTick(el){const c=clone(store.get(el.dataset.id)),k=key();c.done={...c.done};c.
 chTalk(el){const c=store.get(el.dataset.id);ui.ag=true;go('coaches');chat.id='keeper';render();if($('#ci'))$('#ci').value=`Челлендж «${c.title}», отмечено дней: ${Object.keys(c.done||{}).length} из ${c.days}. Сегодня `;$('#ci')?.focus()},
 chDel(el){store.act('Челлендж удалён',[[el.dataset.id,null]])},
 // помощники
-hope(){ui.hope=true;render()},
+hope(){ui.hope=true;ui.hopeAt=0;render()},
 hopeOk(){const s=store.get('settings');ui.hope=false;if(s&&s.hi!==key())store.write([['settings',{...s,hi:key()}]]);render()},
-coach(el){if(chat.busy)return toast('Дождись ответа или нажми «Стоп»');Object.assign(chat,{id:el.dataset.v,pending:null,error:'',ask:''});ui.ag=true;go('coaches');render();scrollTo(0,0)},
+petMe(){},coach(el){if(chat.busy)return toast('Дождись ответа или нажми «Стоп»');Object.assign(chat,{id:el.dataset.v,pending:null,error:'',ask:''});ui.ag=true;go('coaches');render();scrollTo(0,0)},
 coachAsk(el){if(chat.busy)return;Object.assign(chat,{id:el.dataset.v,pending:null});ui.ag=true;go('coaches');render();say(el.dataset.t)},
 chatStop(){chat.ctl?.abort()},chatClear(){store.act('Разговор очищен',[['chat-'+chat.id,null]])},
 propYes(){const p=plan(chat.pending);if(store.act('Добавлено: '+p.labels.length,p.changes)){chat.pending=null;render();medalCheck()}},propNo(){chat.pending=null;render()},
-async mic(el){if(!dict)return;if(dict.on){await dict.d.stop();return}try{const p=dict.d.start();dict.on=true;dict.base=ui.quick;$('#mic').classList.add('go');await p}catch(e){dict.on=false;$('#mic')?.classList.remove('go');if(e?.code==='not_granted'){dict=null;render()}toast('Микрофон недоступен, можно написать текстом')}},
 // тренировки
 newPlan(){openSheet(`<h2>План на 4 недели</h2><div class="two"><label>Цель<select name="goal">${opts(EXN,'strong')}</select></label><label>Дней в неделю<select name="per">${opts({2:'2',3:'3',4:'4',5:'5'},'3')}</select></label><label>Уровень<select name="lvl">${opts({0:'Начинаю',1:'Средний',2:'Уверенный'},'0')}</select></label>${inp('time','Во сколько','18:00','type="time"')}${inp('start','Первая неделя с',key(),`type="date" min="${key()}" required`)}</div><p class="soft sm">Если есть травмы или болезни, сначала посоветуйся с врачом. Незаконченные тренировки старого плана исчезнут из календаря.</p>${foot('Собрать план')}`,
   f=>{const x=F(f),per=+x.per,pid=newId(),gap={2:[0,3],3:[0,2,4],4:[0,1,3,5],5:[0,1,2,4,5]}[per],list=[],ch=[],n=EX[x.goal].length;
@@ -151,7 +150,7 @@ for(const n of['pointerup','pointercancel'])document.addEventListener(n,()=>{if(
 function slideOk(t,b,m){if(b.classList.contains('ok'))return;b.style.setProperty('--d',m+'px');b.style.setProperty('--o',0);b.classList.add('ok');db.a+=db.f*Math.PI*2;db.to+=db.f?Math.PI*2:0;db.f=0;setTimeout(()=>wkFinish(t),still.matches?0:420)}
 document.addEventListener('click',e=>{if(e.target.closest('#nav a[href="#coaches"]')&&!chat.busy){ui.ag=false;if(ui.tab==='coaches')render()}});
 
-let had=null;function medalCheck(){if(store.sc)return;const e=earned();if(had){const n=e.find(x=>!had.includes(x));if(n){const m=MEDALS.find(x=>n===x[0]+n.slice(-1)&&n.slice(0,-1)===x[0]);if(m){const show=()=>$('#toast button')?setTimeout(show,1500):toast(`Новая медаль: ${m[1]}, ${TIERS[+n.slice(-1)][0]}`);setTimeout(show,1600)}}}had=e}
+let had=null;function medalCheck(){if(store.sc)return;const e=earned();if(had){const n=e.find(x=>!had.includes(x));if(n&&secOn('medals')){const m=MEDALS.find(x=>n===x[0]+n.slice(-1)&&n.slice(0,-1)===x[0]);if(m){const show=()=>$('#toast button')?setTimeout(show,1500):toast(`Новая медаль: ${m[1]}, ${TIERS[+n.slice(-1)][0]}`);setTimeout(show,1600)}}}had=e}
 
 // Своя картинка агента: кадр выбирается пальцем, хранится маленький квадрат в личных записях
 const crop={img:null,x:0,y:0,z:1,drag:null};
@@ -221,7 +220,7 @@ function putHealth(rows){const ch=rows.map(([d,x])=>{const o={};for(const t in x
 function importCsv(t){const L=t.trim().split(/\r?\n/).map(l=>l.split(/[;,\t]/).map(x=>x.trim().replace(/^"|"$/g,''))),H=L.shift().map(x=>x.toLowerCase()),c=n=>H.findIndex(h=>n.test(h)),C={date:c(/^(дата|date|day)/),steps:c(/шаг|step/),sleep:c(/сон|sleep/),water:c(/вод|water/),move:c(/движ|актив|active|exercise/)};if(C.date<0)throw 0;
   putHealth(L.filter(r=>isDate(r[C.date])).map(r=>[r[C.date],Object.fromEntries(['steps','sleep','water','move'].filter(k=>C[k]>=0&&num(r[C[k]])>0).map(k=>[k,num(r[C[k]])]))]))}
 
-Object.assign(A,FA,HA,DA,NA);
+Object.assign(A,FA,HA,DA,NA,PA,VA);
 // События страницы
 const go=t=>{if(location.hash!=='#'+t)location.hash=t;ui.tab=t};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(f){if(b.type==='checkbox'&&!store.ready)e.preventDefault();f(b,e)}});
@@ -229,9 +228,10 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id==='quick')ui.quic
 document.addEventListener('change',e=>{const c=e.target.dataset.c,v=e.target.value;if(c==='sleep')setDay({sleep:+v},`Сон: ${ru(v)} ч`);if(c==='steps')setDay({steps:Math.max(0,Math.round(+v||0))},`Шаги: ${ru(v)}`);if(c==='journal'&&v!==(today().journal||''))setDay({journal:v},'Запись в дневнике сохранена');if(c==='word')store.act('Слово года сохранено',[['settings',{...store.settings(),k:'settings',word:v.trim()}]]);if(c==='wheel'){const w=[...(store.get('wheel')?.v||SPHERES.map(()=>5))];w[e.target.dataset.n]=+v;store.act('',[['wheel',{k:'wheel',v:w}]],true)}if(c)medalCheck()});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,t=f.dataset.f;
   if(t==='sheet'){if(sheetSave?.(f))sheet.close()}
-  if(t==='agent'){const v=$('#ag').value;if(!v.trim()||chat.busy)return;if(sample)$('#ag').value='';if(e.submitter?.value==='web')searchWeb(v);else{chat.id='keeper';say(v)}}
+  if(/^(agent|chat|quick)$/.test(t))micEnd();
+  if(t==='agent'){const v=$('#ag').value;if(!v.trim()||chat.busy)return;if(sample)$('#ag').value='';if(e.submitter?.value==='web')searchWeb(v);else{chat.id='keeper';if(ui.tab==='coaches')ui.ag=true;say(v)}}
   if(t==='chat'){const v=$('#ci').value;if(v.trim()&&!chat.busy){if(sample)$('#ci').value='';say(v)}}
-  if(t==='settings'){const x=new FormData(f),s={...store.settings(),k:'settings'};for(const k of['water','cup','sleep','move','steps','read','cycleLen','periodLen'])s[k]=+x.get(k)||s[k];s.name=x.get('name').trim();s.title=x.get('title').trim();s.widgets=x.getAll('widgets');s.cycle=!!x.get('cycle');s.cycleStart=x.get('cycleStart');delete f.dataset.dirty;store.act('Настройки сохранены',[['settings',s]])}
+  if(t==='settings'){const x=new FormData(f),s={...store.settings(),k:'settings'};for(const k of['water','cup','sleep','move','steps','read','cycleLen','periodLen'])s[k]=+x.get(k)||s[k];s.name=x.get('name').trim();s.title=x.get('title').trim();s.cycle=!!x.get('cycle');s.cycleStart=x.get('cycleStart');delete f.dataset.dirty;store.act('Настройки сохранены',[['settings',s]])}
   if(t==='quick'){const v=ui.quick.trim();if(!v||ui.thinking)return;if(!store.ready)return toast('Подожди секунду, данные ещё загружаются');ui.thinking=true;render();let r,off='';
     try{r=await understand(v)}catch(err){r=parseLocal(v);off=' (без ИИ)';if(err?.code==='not_granted')sample=null}
     ui.thinking=false;let p=plan(r);if(!p.labels.length)p=plan(parseLocal(v));if(store.act(p.labels.join('; ')+off,p.changes))ui.quick='';if($('#quick'))$('#quick').value=ui.quick;render();medalCheck()}});
@@ -276,6 +276,6 @@ setInterval(()=>{const n=Date.now();for(const o of[0,1])for(const e of itemsOn(a
   addEventListener('appinstalled',()=>{installer=null;toast('Планер установлен');changed()});
   use('mcp').then(m=>{mcp=m;changed();const w=setInterval(()=>{if(!store.ready)return;clearInterval(w);const s=store.settings();if(m&&s.cal&&Date.now()-(s.calAt||0)>18e5)syncCal(s.cal,true)},500)});
   use('sample').then(s=>{sample=s;changed()});use('downloads').then(d=>downloads=d);
-  use('dictation').then(d=>{if(!d)return;dict={d,on:false,base:''};const put=t=>{ui.quick=(dict.base+' '+t).trim();const q=$('#quick');if(q)q.value=ui.quick};d.onPartial(({text})=>put(text));d.onFinal(({text})=>{put(text);dict.base=ui.quick});d.onState(({state})=>{dict.on=state!=='idle';$('#mic')?.classList.toggle('go',dict.on)});changed()});
+  if(window.claude)use('dictation').then(micReady);else micReady(webVoice());
   await store.open();
   const wait=setInterval(()=>{if(!store.ready)return;clearInterval(wait);had=earned();if(!store.get('settings')&&!sheet.open)quiz()},200)})();

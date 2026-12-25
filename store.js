@@ -94,7 +94,7 @@ function cycleInfo(k){const s=store.settings();if(!s.cycle||!isDate(s.cycleStart
   const n=Math.round((dt(k)-dt(s.cycleStart))/864e5)%s.cycleLen+1,o=s.cycleLen-14;
   const[p,t]=n<=s.periodLen?['Месячные','Можно взять день полегче, если хочется.']:n<o-2?['Первая половина','Многим сейчас легче начинать новое.']:n<=o+1?['Середина цикла','Примерное время овуляции.']:['Вторая половина','Хорошее время спокойно завершать начатое.'];return{n,p,t}}
 const mins=t=>{const[h,m]=t.split(':');return h*60+ +m},hhmm=n=>p2(Math.floor(n/60))+':'+p2(n%60);
-function score(k){const s=store.norms(),d=store.day(k),on=w=>s.widgets.includes(w),r=[],l=itemsOn(k).filter(e=>e.task),h=store.all('habit').filter(x=>habitOn(x,k));
+function score(k){const s=store.norms(),d=store.day(k),on=wOn,r=[],l=itemsOn(k).filter(e=>e.task),h=store.all('habit').filter(x=>habitOn(x,k));
   if(l.length)r.push(l.filter(e=>e.done?.[k]).length/l.length);if(on('habits')&&h.length)r.push(h.filter(x=>d.habits?.[x.id]).length/h.length);
   for(const m of['water','sleep','move'])if(on(m))r.push(Math.min(1,(d[m]||0)/s[m]));return r.length?Math.round(r.reduce((a,b)=>a+b,0)/r.length*100):0}
 // встроенные категории расходов и свои, добавленные в настройках

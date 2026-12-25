@@ -84,9 +84,9 @@ function aquaDraw(c,t){const D=Math.min(2,devicePixelRatio||1),S=c.clientWidth/1
 
 // Гантель: диски вдоль оси, которая кувыркается
 const db={a:.12,to:.12,y:0,vy:0,f:0,ok:0,kick(n=1){db.to+=Math.PI*2*n;db.vy=-4.2-n*1.3}};
-function dbDraw(c,t){const D=Math.min(2,devicePixelRatio||1),g=c.getContext('2d'),S=c.clientWidth/150||1,w=Math.round(150*S*D),h=Math.round(124*S*D);if(c.width!==w||c.height!==h){c.width=w;c.height=h}g.setTransform(S*D,0,0,S*D,0,0);g.clearRect(0,0,150,124);
-  const a=db.a+db.f*Math.PI*2+(still.matches?0:Math.sin(t/900)*.07),yaw=.52,ux=Math.cos(a)*Math.cos(yaw),uy=Math.sin(a)*Math.cos(yaw),uz=Math.sin(yaw),an=Math.atan2(uy,ux),cx=75,cy=62+db.y;
-  g.fillStyle='rgba(0,0,0,.24)';g.beginPath();g.ellipse(75,114,40*Math.max(.35,Math.abs(ux))*(1+db.y/160),5,0,0,7);g.fill();
+function dbDraw(c,t){const D=Math.min(2,devicePixelRatio||1),g=c.getContext('2d'),S=c.clientWidth/150||1,w=Math.round(150*S*D),h=Math.round(164*S*D);if(c.width!==w||c.height!==h){c.width=w;c.height=h}g.setTransform(S*D,0,0,S*D,0,0);g.clearRect(0,0,150,164);
+  const a=db.a+db.f*Math.PI*2+(still.matches?0:Math.sin(t/900)*.07),yaw=.52,ux=Math.cos(a)*Math.cos(yaw),uy=Math.sin(a)*Math.cos(yaw),uz=Math.sin(yaw),an=Math.atan2(uy,ux),cx=75,cy=102+db.y;
+  g.fillStyle='rgba(0,0,0,.24)';g.beginPath();g.ellipse(75,154,40*Math.max(.35,Math.abs(ux))*(1+db.y/160),5,0,0,7);g.fill();
   const P=[[-58,-53,9,'#e6ecf3','#8f9aa8'],[-53,-43,19,'#b79cff','#4a22bd'],[-41,-27,29,'#ff9fc6','#b52a66'],[-27,-22,10,'#f3f6fa','#98a4b3'],[-22,22,5.5,'#f3f6fa','#7f8b9a'],[22,27,10,'#f3f6fa','#98a4b3'],[27,41,29,'#ff9fc6','#b52a66'],[43,53,19,'#b79cff','#4a22bd'],[53,58,9,'#e6ecf3','#8f9aa8']];
   for(const[s0,s1,r,l,d]of P){const nx=-Math.sin(an),ny=Math.cos(an),up=ny>0?-1:1,G=(m)=>{const X=cx+ux*m,Y=cy+uy*m,q=g.createLinearGradient(X+nx*r*up,Y+ny*r*up,X-nx*r*up,Y-ny*r*up);q.addColorStop(0,l);q.addColorStop(.35,l);q.addColorStop(1,d);return q};g.fillStyle=G((s0+s1)/2);
     for(let s=s0;s<=s1;s+=1.1){g.beginPath();g.ellipse(cx+ux*s,cy+uy*s,r*uz,r,an,0,7);g.fill()}
