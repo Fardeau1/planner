@@ -67,29 +67,29 @@ function relive(){if(document.hidden||dg.on||dg.size)return;const f={},get=k=>f[
   document.querySelectorAll('#main [data-cl]').forEach(n=>{const t=get(n.dataset.cl)[1]||'';if(t!==n.textContent){n.textContent=t;n.hidden=!t}})}
 setInterval(relive,6e4);document.addEventListener('visibilitychange',relive);
 
-// Движения: у каждого свой набор из четырёх. Раз в несколько секунд кто-то один на экране потягивается, переворачивается или дремлет
-const mid={transformOrigin:'50% 50%'},T=(t,o)=>({transform:t,offset:o}),M=(t,o)=>({...mid,...T(t,o)});
+// Движения: у каждого свой набор из четырёх. Раз в несколько секунд кто-то один на экране потягивается, пританцовывает или дремлет. Переворотов и вращений нет: так решено
+const T=(t,o)=>({transform:t,offset:o});
 const ACTS={
 stretch:[2400,[T('none',0),T('scale(1.09,.88)',.25),T('scale(1.1,.87)',.6),T('scale(.96,1.05)',.8),T('none',1)]],
-flip:[6200,[T('none',0),T('scale(.08,1.04)',.05),T('scaleX(-1)',.1),T('scaleX(-1)',.88),T('scale(-.08,1.04)',.94),T('none',1)]],
-belly:[5200,[M('none',0),M('rotate(-14deg)',.08),M('rotate(180deg)',.24),M('rotate(172deg)',.38),M('rotate(188deg)',.5),M('rotate(172deg)',.62),M('rotate(180deg)',.76),M('rotate(374deg)',.92),M('rotate(360deg)',1)],'joy'],
+puff:[3400,[T('none',0),T('scale(1.07,1.07)',.35),T('scale(1.07,1.07)',.5),T('scale(.98,.97)',.8),T('none',1)],'smile'],
+peek:[2800,[T('none',0),T('scale(1.08,.8)',.2),T('scale(1.08,.8)',.5),T('scale(.95,1.09)',.64),T('scale(1.02,.98)',.8),T('none',1)],'wow'],
+dance:[3000,[T('none',0),T('translate(-4%,-4%)',.12),T('translate(-5%,0)',.25),T('translate(0,-4%)',.37),T('translate(5%,0)',.5),T('translate(0,-4%)',.62),T('translate(-3%,0)',.75),T('none',1)],'joy'],
 hop:[1500,[T('none',0),T('scale(1.08,.9)',.12),T('translateY(-14%) scale(.96,1.05)',.34),T('scale(1.06,.93)',.52),T('translateY(-7%)',.7),T('scale(1.03,.97)',.86),T('none',1)],'smile'],
 sway:[3600,[T('none',0),T('rotate(-6deg)',.2),T('rotate(6deg)',.45),T('rotate(-5deg)',.7),T('rotate(3deg)',.87),T('none',1)]],
 giggle:[1700,[T('none',0),...[1,2,3,4,5,6,7].map(i=>T(`translateX(${i%2?-2:2}%) rotate(${i%2?-2:2}deg)`,i/8)),T('none',1)],'joy'],
 nap:[6400,[T('none',0),T('scale(1.04,.93)',.12),T('scale(1.02,.97)',.34),T('scale(1.05,.92)',.56),T('scale(1.02,.97)',.78),T('scale(.97,1.05)',.92),T('none',1)],'sleepy'],
-bow:[2600,[T('none',0),T('rotate(13deg) scale(1,.96)',.25),T('rotate(13deg) scale(1,.96)',.6),T('none',1)],'smile'],
+bow:[2600,[T('none',0),T('rotate(5deg) scale(1.02,.93)',.25),T('rotate(5deg) scale(1.02,.93)',.6),T('none',1)],'smile'],
 sit:[4200,[T('none',0),T('scale(1.09,.82)',.12),T('scale(1.07,.85)',.5),T('scale(1.09,.82)',.84),T('scale(.96,1.05)',.93),T('none',1)]],
-spin:[1500,[T('none',0),T('translateY(-9%) scaleX(0)',.25),T('translateY(-11%) scaleX(-1)',.5),T('translateY(-7%) scaleX(0)',.75),T('none',1)],'joy'],
 look:[4200,[T('none',0),T('translateX(-3%) rotate(-3deg)',.15),T('translateX(-3%) rotate(-3deg)',.42),T('translateX(3%) rotate(3deg)',.58),T('translateX(3%) rotate(3deg)',.84),T('none',1)],'wow']};
-const MOVES={cal:'stretch look flip nap',money:'giggle belly flip stretch',meal:'sway hop belly look',water:'flip belly sway giggle',sleep:'nap flip belly stretch',mood:'giggle look flip hop',move:'hop flip stretch belly',train:'stretch hop belly giggle',habits:'flip giggle hop belly',goals:'hop belly stretch look',notes:'stretch nap flip belly',diary:'nap look belly giggle',read:'nap look flip stretch',health:'hop giggle flip nap',
-steps:'sway hop spin look',breath:'sway stretch nap look',week:'spin look giggle sit',plan:'bow look sit hop',cycle:'giggle sway sit spin',focus:'look bow stretch sit',medals:'spin hop bow giggle',own:'hop sway look sit',agent:'spin sway bow hop',links:'giggle hop look sit',options:'look bow nap stretch',more:'sit nap look sway',free:'nap sit hop sway',ch:'hop spin bow stretch',save:'look sway bow nap'};
+const MOVES={cal:'stretch look puff nap',money:'giggle dance puff stretch',meal:'sway hop dance look',water:'puff dance sway giggle',sleep:'nap puff dance stretch',mood:'giggle look puff hop',move:'hop puff stretch dance',train:'stretch hop dance giggle',habits:'puff giggle hop dance',goals:'hop dance stretch look',notes:'stretch nap puff dance',diary:'nap look dance giggle',read:'nap look puff stretch',health:'hop giggle puff nap',
+steps:'sway hop peek look',breath:'sway stretch nap look',week:'peek look giggle sit',plan:'bow look sit hop',cycle:'giggle sway sit peek',focus:'look bow stretch sit',medals:'peek hop bow giggle',own:'hop sway look sit',agent:'peek sway bow hop',links:'giggle hop look sit',options:'look bow nap stretch',more:'sit nap look sway',free:'nap sit hop sway',ch:'hop peek bow stretch',save:'look sway bow nap'};
 let lastAct='';
 const running=new WeakMap(),drawF=(n,e)=>{n.querySelector('.fc').innerHTML=faceOf(COMP[n.dataset.q]||COMP.more,e)};
 function act1(n,name,look){const[ms,f,e]=ACTS[name],mood=n.dataset.e,to=look||(mood!=='sad'&&e),was=running.get(n);running.delete(n);was?.cancel();n.dataset.on=name;if(to)drawF(n,to);
   const an=still.matches?n.animate([{opacity:1},{opacity:1}],2200):n.querySelector('.bob').animate(f,{duration:ms,easing:'ease-in-out'});running.set(n,an);
   const done=()=>{if(running.get(n)!==an)return;running.delete(n);delete n.dataset.on;drawF(n,n.dataset.e)};an.finished.then(done,done)}
 // Нажали на компаньона: он просыпается или радуется поглаживанию. Реакции идут по кругу и не повторяются подряд
-const PETTED=[['giggle','joy'],['hop','love'],['sway','wink'],['spin','proud'],['stretch','love'],['flip','joy'],['look','wow'],['belly','joy']];let petN=0;
+const PETTED=[['giggle','joy'],['hop','love'],['sway','wink'],['dance','proud'],['stretch','love'],['peek','joy'],['look','wow'],['puff','joy']];let petN=0;
 function petIt(n){const q=n.dataset.q,slept=n.dataset.e==='sleepy'||n.dataset.on==='nap';awake[q]=Date.now();
   if(slept){document.querySelectorAll(`#main .cmp[data-q="${q}"]`).forEach(x=>{x.dataset.e=feel(q)[0];drawF(x,x.dataset.e)});act1(n,'hop','wow')}
   else{const l=PETTED[petN++%PETTED.length];act1(n,l[0],l[1])}party(n,9,'mood')}
